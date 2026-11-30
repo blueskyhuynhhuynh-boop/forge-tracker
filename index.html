@@ -694,6 +694,27 @@ function fixupData(d){
   // the two cards added on Oct 29 were machines of that second gym too: mark their gym so they are never counted with the usual gym's lifts
   ["ex_c1793312755410","ex_c1793313376275"].forEach(function(id){const x=ex&&ex[id];if(x&&!x.plan&&x.gym==null){x.gym="smu";FIXED++;}});
  }catch(_){}
+ try{
+  // sets saved with a mistyped weight (correction of 2026-11-30, the right weights are confirmed). a set is matched by its day,
+  // card, exact wrong weight, reps and unit, and only when exactly one set matches. only its weight, e1RM and PR flag change:
+  // it keeps its place, reps and time stamp. "pr" = the later set that the wrong weight kept from getting its PR flag.
+  const pick=function(day,id,w,reps){
+   const s=d.sessions&&d.sessions[day],out=[];
+   if(s&&Array.isArray(s.entries))s.entries.forEach(function(e){
+    if(e&&e.exId===id&&Array.isArray(e.sets))e.sets.forEach(function(st){if(st&&st.weight===w&&st.reps===reps&&st.unit==="lb")out.push(st);});
+   });
+   return out.length===1?out[0]:null;
+  };
+  [{day:"2026-11-17",id:"p_calf_a",bad:240235,reps:9,good:235},
+   {day:"2026-11-07",id:"p_lateral_machine",bad:163,reps:8,good:86,pr:["2026-11-21",98,10]}].forEach(function(f){
+   const st=pick(f.day,f.id,f.bad,f.reps);
+   if(!st)return;
+   st.weight=f.good;st.e1rm=e1rm(f.good,f.reps);st.isPR=false;
+   const p=f.pr&&pick(f.pr[0],f.id,f.pr[1],f.pr[2]);
+   if(p)p.isPR=true;
+   FIXED++;
+  });
+ }catch(_){}
  return d;
 }
 function defaultDB(){const d=baseDB();installPlan(d);return d;}
