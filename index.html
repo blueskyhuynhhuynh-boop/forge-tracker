@@ -2334,20 +2334,17 @@ function sessionCard(s,hit){
    p = measurable pass, e = evidence to record, m = what to do if missed. Ticks are saved in DB.ms and travel with the backup.
    A "rep" group repeats every week (Mon–Sun) and keeps one set of ticks per week. */
 const MILESTONES={
- focus:{to:"2026-11-29",text:"Book the health check. This week: no lift above pain 3."},
+ focus:{to:"2026-12-06",text:"Log every meal this week. In the gym: the weight on the card, every set inside the rep range."},
  groups:[
-  {k:"w1",t:"This week · Nov 22–29",items:[
-   {id:"w1-coach",d:"2026-11-22",a:"Send the coach your weekly update",p:"Sent with weight, waist, macros, pain scores and your calorie question",e:"The coach's reply",m:"Send it Monday morning"},
-   {id:"w1-typos",d:"2026-11-22",a:"Fix two typing errors in the log",p:"Calf Raise on Nov 17 and Seated Shoulder Raise on Nov 7 corrected or deleted",e:"Next backup",m:"Send the real numbers with Sunday's check-in"},
-   {id:"w1-clinic",d:"2026-11-25",a:"Book one health check",p:"Appointment made, to be seen by Fri Dec 4",e:"Appointment date",m:"Call on Mon Nov 30"},
-   {id:"w1-posing",d:"2026-11-27",a:"Posing: 4 short sessions",p:"10 min each: quarter turns and the 5 Classic poses, 2 holds of 10 s",e:"P y in the day note",m:"Add one on Wednesday or Saturday"},
-   {id:"w1-easy",d:"2026-11-28",a:"Easy week: 5 sessions",p:"Half the sets, about 10% lighter, 3–4 reps left, no lift above pain 3",e:"Workout log",m:"Move it to Wednesday or Saturday morning. Never two sessions in one day."},
-   {id:"w1-find",d:"2026-11-28",a:"Find the weight for the 2 new lifts",p:"Straight-arm Cable Pull-down and Low-Incline Dumbbell Press each logged once",e:"Workout log",m:"Find them on Nov 30 and Dec 3"},
-   {id:"w1-test",d:"2026-11-28",a:"Test 1: standard video and tape",p:"Phone at navel height, 10 ft away, feet in frame, before training. 4 quarter turns and 5 poses held 10 s. 9 tape numbers.",e:"Video file + day note",m:"Do it Sunday morning"},
-   {id:"w1-walk",d:"2026-11-29",a:"Walk about 40 min a day, if comfortable",p:"6 of 7 days: about 40 min, or less if it is not comfortable",e:"One number in the Sunday check-in",m:"Over 40: stop at 40 the next day"},
-   {id:"w1-food",d:"2026-11-29",a:"Eat the coach's macros for 7 days",p:"6 of 7 days on target in the food log, with fat spread across meals",e:"Food records",m:"Log every meal and fix it the next day"},
-   {id:"w1-daily",d:"2026-11-29",a:"Day line and food log",p:"6 of 7 days: the W / S / E / P line typed and the day's food logged",e:"Day notes + food records",m:"Fill yesterday from memory"},
-   {id:"w1-checkin",d:"2026-11-29",a:"Sunday check-in",p:"Weekly weight average, waist, training energy and the 6 lines sent, with backup, scale export and food records",e:"Your message",m:"Send it Monday"}
+  {k:"w2",t:"This week · Nov 30 – Dec 6",items:[
+   {id:"w2-coach",d:"2026-11-30",a:"Send the coach your weekly update",p:"Sent with weight average, waist, training energy and your questions",e:"The coach's reply",m:"Send it Tuesday morning"},
+   {id:"w2-tracker",d:"2026-11-30",a:"Set the food tracker to the coach's current targets",p:"The tracker shows the new targets",e:"First day total",m:"Do it before the next meal"},
+   {id:"w2-book",d:"2026-12-01",a:"Book the health check",p:"Appointment made, to be seen by Fri Dec 4",e:"Appointment date",m:"Call again the next morning"},
+   {id:"w2-fat",d:"2026-12-01",a:"Spread the day's fat across meals",p:"Breakfast and lunch changed, so the later meals still have fat left",e:"Food records",m:"Use the meal swap in the plan file"},
+   {id:"w2-pose",d:"2026-12-04",a:"Pick your favorite classic pose",p:"One pose chosen and held 10 s on video",e:"Video file",m:"Ask the coach to pick one"},
+   {id:"w2-tape",d:"2026-12-05",a:"Tape measures: 9 numbers",p:"Shoulders, chest, waist, arm R/L, thigh R/L, calf R/L to 1/4 in, in the morning",e:"Day note",m:"Measure Sunday morning"},
+   {id:"w2-photos",d:"2026-12-05",a:"Quick photos: 4 quarter turns",p:"Front, right side, back, left side. Same spot as the last video, feet in frame.",e:"Photo or video file",m:"Shoot Sunday morning"},
+   {id:"w2-food",d:"2026-12-06",a:"Log every meal for 7 days",p:"7 of 7 day totals saved, Nov 30 to Dec 6",e:"Food records",m:"Photo-log any meal you missed"}
   ]},
   {k:"wk",t:"Every week · Nov 30 – Feb 14",rep:true,from:"2026-11-30",to:"2027-02-14",items:[
    {id:"wk-sessions",d:"Mon–Sat",a:"5 sessions, priority sets first",p:"5 of 5 (3 of 3 from Dec 19 to Jan 3). Side delts, lats and upper chest before the rest.",e:"Workout log",m:"Move a missed day to Wednesday"},
