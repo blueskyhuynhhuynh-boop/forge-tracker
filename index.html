@@ -1565,20 +1565,73 @@ function posingCard(){
 function curInput(exId,which){const el=$("#"+which+"-"+exId);if(!el)return null;
  let v=el.value.trim();if(v===""){v=el.placeholder.trim();}
  if(v===""||v==="0")return null;const n=parseFloat(v.replace(",", "."));return isNaN(n)?null:n;}
-function logSet(exId){
+/* weight check: before a set is saved, a weight over the lift's temporary limit or far above its record is shown once more
+   and needs a second tap. a lighter weight is never questioned. the numbers are kept in PEND, because a redraw (coming back
+   to the app, midnight) can empty the boxes behind the sheet. */
+const CHECK_X=1.5,CHECK_GAP=20,CHECK_NEW=1000; // times the record, lb above it, lb for a lift that has no record yet
+let PEND=null;
+// heavy = the heaviest weight of this lift so far in the display unit (0 = none yet, null = check the limit only)
+function weightCheck(e,w,unit,heavy){
+ const def=DB.program.exercises[e.exId],max=def&&def.plan&&def.plan.max!=null?toDisp(def.plan.max,"lb"):null,v=toDisp(w,unit);
+ const limit=max!=null&&v>max+0.001;
+ const high=heavy!=null&&(heavy>0?(v>CHECK_X*heavy&&v-heavy>=toDisp(CHECK_GAP,"lb")-0.001):v>=toDisp(CHECK_NEW,"lb")-0.001);
+ return limit||high?{limit:limit,high:high,max:max,heavy:heavy}:null;
+}
+function askWeight(p,c,st){
+ const vi=DB.settings.lang==="vi",u=unitLbl(),lb=function(x){return fmtN(x)+" "+u;};
+ const w=lb(toDisp(st.weight,st.unit)),set=`<b>${esc(w)} × ${esc(String(st.reps))}</b>`,copy=p.kind==="copy",L=[];
+ L.push(copy?(vi?"Set nặng nhất sắp chép là ":"The heaviest set you're copying is ")+set+"."
+  :p.kind==="repeat"?(vi?"Bạn đang lặp lại ":"You're repeating ")+set+".":(vi?"Bạn vừa nhập ":"You entered ")+set+".");
+ if(c.high)L.push(esc(c.heavy>0?(vi?"Kỷ lục của bài này là "+lb(c.heavy)+". Có gõ nhầm không?":"Your record on this lift is "+lb(c.heavy)+". Is it a typo?")
+  :(vi?"Bài này chưa có kỷ lục. Có gõ nhầm không?":"This lift has no record yet. Is it a typo?")));
+ if(c.limit){
+  L.push(esc(vi?"Giới hạn hiện tại của bài này là "+lb(c.max)+", và chỉ khi không đau.":"The limit on this lift is "+lb(c.max)+" for now, and only if pain-free."));
+  L.push(esc(copy?(vi?"Chỉ chép nếu hôm nay đã tập đúng các set này. Nếu chưa, hãy giảm tạ.":"Copy only if you did these sets today. If not, go lighter.")
+   :(vi?"Đã tập set này rồi? Lưu lại để nhật ký đúng, rồi giảm tạ.":"Already did this set? Save it so your log is right, then go lighter.")));
+ }
+ S.sheet="weight";
+ openSheet(`<h3>${esc(c.limit?(vi?"Vượt giới hạn "+lb(c.max):"Over your "+lb(c.max)+" limit"):(vi?"Kiểm tra lại mức tạ":"Check this weight"))}</h3>`
+  +L.map(function(x){return `<p style="margin:0 0 10px;line-height:1.45">${x}</p>`;}).join("")
+  +`<button class="btn gold" data-act="weightNo" style="margin-top:6px">${esc(copy?(vi?"Không chép":"Don't copy"):p.kind==="repeat"?(vi?"Không lưu":"Don't save"):(vi?"Sửa mức tạ":"Change weight"))}</button>`
+  +`<button class="btn ghost" data-act="weightOk" style="margin-top:10px">${esc(copy?(vi?"Vẫn chép":"Copy anyway"):(vi?"Vẫn lưu "+w:"Save "+w+" anyway"))}</button>`);
+ // the second tap of a double tap lands on the sheet that just opened: nothing on it reacts for the first moment
+ const me=PEND=Object.assign({date:S.selDate,ready:false},p);
+ setTimeout(function(){me.ready=true;},600);
+ vibrate([20,60,20]);
+}
+function weightNo(){
+ const p=PEND,vi=DB.settings.lang==="vi";if(!p||!p.ready)return;
+ closeSheet();
+ toast(p.kind==="copy"?(vi?"Chưa chép set nào.":"No sets copied."):(vi?"Chưa lưu set.":"Set not saved."));
+ if(p.kind==="log"){const el=$("#w-"+p.exId);if(el){el.focus();if(el.select)el.select();}}
+}
+function weightOk(){
+ const p=PEND;if(!p||!p.ready)return;
+ closeSheet();
+ const s=DB.sessions[p.date],e=s&&s.entries.find(function(x){return x.exId===p.exId;});
+ // the day or the card changed behind the sheet: saving now could put the set in the wrong place
+ if(p.date!==S.selDate||!e||e.sets.length!==p.n){
+  toast(DB.settings.lang==="vi"?"Chưa lưu: ngày hoặc bài tập đã đổi. Hãy ghi lại.":"Not saved: the day or the card changed. Log it again.",null,null,6000);return;
+ }
+ if(p.kind==="log")logSet(p.exId,p);else if(p.kind==="repeat")repeatSet(p.exId,true);else copyWeek(p.exId,true);
+}
+function logSet(exId,ok){
+ // ok = the numbers confirmed in the weight check: they are saved as they were shown, the boxes are not read again
  const s=ensureSession(S.selDate);const e=s.entries.find(x=>x.exId===exId);if(!e)return;
- let w; if(e.isFst7&&e.fstWeight!=null){w=e.fstWeight;} else { w=curInput(exId,"w"); }
- let reps=curInput(exId,"r");
+ let w; if(ok)w=ok.w; else if(e.isFst7&&e.fstWeight!=null){w=e.fstWeight;} else { w=curInput(exId,"w"); }
+ let reps=ok?ok.reps:curInput(exId,"r");
  if(w==null||w<=0||reps==null||reps<=0){toast(DB.settings.lang==="vi"?"Nhập tạ và số lần > 0":"Enter weight and reps > 0");return;}
  reps=Math.round(reps);
- let rpe=null; if(DB.settings.showRPE){const r=$("#rpe-"+exId);if(r&&r.value)rpe=parseFloat(r.value);}
- if(!s.startedAt)s.startedAt=new Date().toISOString();
- if(e.isFst7&&e.fstWeight==null)e.fstWeight=w;
+ let rpe=ok?ok.rpe:null; if(!ok&&DB.settings.showRPE){const r=$("#rpe-"+exId);if(r&&r.value)rpe=parseFloat(r.value);}
  const unit=DB.settings.units;
  // a PR is judged against the whole history of this lift (every spelling and the plan's own id), the same record the card shows
  let before={maxWeight:{v:0},bestE1rm:{v:0}};
  try{LIFT_IDX=null;const rec=liftRecord(e,null);if(rec)before={maxWeight:{v:rec.heavy.weight},bestE1rm:{v:rec.best.e1rm}};}
  catch(_){try{before=prFor(exId,null);}catch(_2){}}
+ // nothing has been changed yet: a set that is not confirmed leaves no trace
+ if(!ok){const c=weightCheck(e,w,unit,before.maxWeight.v);if(c){askWeight({kind:"log",exId:exId,w:w,reps:reps,rpe:rpe,n:e.sets.length},c,{weight:w,unit:unit,reps:reps});return;}}
+ if(!s.startedAt)s.startedAt=new Date().toISOString();
+ if(e.isFst7&&e.fstWeight==null)e.fstWeight=w;
  const er=e1rm(w,reps);
  const ts=new Date().toISOString();
  // the first set ever logged for a lift is a baseline, not a record
@@ -1596,10 +1649,11 @@ function logSet(exId){
  vibrate(15);
 }
 function addSet(exId){const s=ensureSession(S.selDate);const e=s.entries.find(x=>x.exId===exId);if(e){e.defaultSets=(e.defaultSets||3)+1;save();render();}}
-function repeatSet(exId){
+function repeatSet(exId,ok){
  const s=ensureSession(S.selDate);const e=s.entries.find(x=>x.exId===exId);if(!e||!e.sets.length)return;
  const last=e.sets[e.sets.length-1];
  if(e.isFst7&&e.sets.length>=7){toast("FST-7 complete (7/7)");return;}
+ if(!ok){const c=weightCheck(e,last.weight,last.unit,null);if(c){askWeight({kind:"repeat",exId:exId,n:e.sets.length},c,last);return;}}
  const er=e1rm(last.weight,last.reps);
  e.sets.push(Object.assign({},last,{i:e.sets.length+1,isPR:false,e1rm:er,ts:new Date().toISOString()}));
  save();S.openEx=exId;render();
@@ -1615,11 +1669,15 @@ function delSet(exId,i){
    e.sets.splice(i,0,removed);e.sets.forEach((st,k)=>st.i=k+1);if(e.isFst7&&e.sets.length)e.fstWeight=e.sets[0].weight;save();render();
  });
 }
-function copyWeek(exId){
+function copyWeek(exId,ok){
  const s=ensureSession(S.selDate);const e=s.entries.find(x=>x.exId===exId);if(!e)return;
  const prev=completedSessions().filter(x=>x.date<S.selDate).reverse();
  let src=null;for(const ps of prev){const pe=ps.entries.find(x=>x.exId===exId&&x.sets.length>0);if(pe){src=pe;break;}}
  if(!src){toast(DB.settings.lang==="vi"?"Chưa có dữ liệu tuần trước":"No previous data for this lift");return;}
+ if(!ok){
+  const top=src.sets.reduce(function(a,b){return toDisp(b.weight,b.unit)>toDisp(a.weight,a.unit)?b:a;}),c=weightCheck(e,top.weight,top.unit,null);
+  if(c){askWeight({kind:"copy",exId:exId,n:e.sets.length},c,top);return;}
+ }
  const old=e.sets.slice();
  e.sets=src.sets.map((st,k)=>({i:k+1,weight:st.weight,unit:st.unit,reps:st.reps,rpe:null,done:true,isPR:false,e1rm:e1rm(st.weight,st.reps),ts:new Date().toISOString()}));
  if(e.isFst7)e.fstWeight=e.sets.length?e.sets[0].weight:null;
@@ -2609,8 +2667,8 @@ function restoreSnapshot(k){
 function resetAll(){if(confirm(t("confirm_reset"))){try{localStorage.setItem(KEY+".bak."+Date.now(),JSON.stringify(DB));}catch(_){}DB=defaultDB();persist(true);S.openEx=null;render();toast(DB.settings.lang==="vi"?"Đã đặt lại":"Reset done");}}
 
 /* ---------- SHEETS / TOASTS / FX ---------- */
-function openSheet(html){$("#sheetBody").innerHTML=html;$("#scrim").classList.add("show");$("#sheet").classList.add("show");updateJumpBtn();}
-function closeSheet(){$("#scrim").classList.remove("show");$("#sheet").classList.remove("show");S.sheet=null;updateJumpBtn();}
+function openSheet(html){PEND=null;$("#sheetBody").innerHTML=html;$("#scrim").classList.add("show");$("#sheet").classList.add("show");updateJumpBtn();}
+function closeSheet(){$("#scrim").classList.remove("show");$("#sheet").classList.remove("show");S.sheet=null;PEND=null;updateJumpBtn();}
 function showBanner(msg,sticky){const b=document.createElement("div");b.className="banner";b.innerHTML='<span>'+esc(msg)+'</span> <b class="bx" style="cursor:pointer;margin-left:8px;float:right">✕</b>';b.querySelector(".bx").addEventListener("click",function(){b.remove();});document.body.insertBefore(b,$("#main"));if(!sticky)setTimeout(function(){if(b.parentNode)b.remove();},12000);}
 let toastT=null;
 function toast(msg,actionLabel,actionFn,dur){
@@ -2656,7 +2714,9 @@ document.addEventListener("click",e=>{
   case"setUnit":DB.settings.units=a.dataset.v;DB.settings.plateIncrement=a.dataset.v==="kg"?2.5:5;save();render();break;
   case"setRpe":DB.settings.showRPE=a.dataset.v==="1";save();render();break;
   case"openTimer":openTimerSheet();break;
-  case"closeSheet":closeSheet();break;
+  case"closeSheet":if(S.sheet==="weight")weightNo();else closeSheet();break;
+  case"weightNo":weightNo();break;
+  case"weightOk":weightOk();break;
   case"timerAdj":timerAdj(+a.dataset.d);break;
   case"timerReset":timerReset();break;
   case"selStatsEx":S.statsExId=a.dataset.id;DB.settings.lastStatsExId=a.dataset.id;save();drawProgress();$$("#exSel .chip").forEach(c=>c.classList.toggle("sel",c.dataset.id===a.dataset.id));break;
