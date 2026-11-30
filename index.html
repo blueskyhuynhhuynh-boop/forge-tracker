@@ -554,7 +554,7 @@ const MOTIVATE=[
    Order inside a day: the priority muscles (side delts, lats, upper chest) come first.
    Bump PLAN.id to re-install an edited plan; logged sets are never touched by an install. */
 const PLAN={
- id:"r0-2026-11-v4",start:"2026-11-23",weeks:4,deloadWeek:1,deloadWeeks:[1],reset:"2026-11-30",
+ id:"r0-2026-11-v5",start:"2026-11-23",weeks:4,deloadWeek:1,deloadWeeks:[1],reset:"2026-11-30",
  week:{mon:"p_cba",tue:"p_lega",wed:"rest",thu:"p_bcb",fri:"p_legb",sat:"p_sha",sun:"rest"},
  workouts:{
   p_cba:{en:"Chest + Back A",vi:"Ngực + Lưng A",min:65,muscles:["chest","back","triceps"],ex:["p_incline_smith","p_wide_pulldown","p_korean_press","p_cable_row","p_straight_arm","p_pushdown","ex_c1792694982207"]},
@@ -563,34 +563,35 @@ const PLAN={
   p_legb:{en:"Legs B",vi:"Chân B",min:45,muscles:["hams","quads","calves","abs"],ex:["p_ham_curl_b","p_hack_squat","p_db_rdl","p_calf_b","p_abs"]},
   p_sha:{en:"Shoulders + Arms",vi:"Vai + Tay",min:55,muscles:["shoulders","biceps","triceps"],ex:["p_lateral_machine","p_panatta_press","p_reverse_fly","p_db_curl","p_pushdown_b","p_cable_tricep"]}
  },
+ // max (optional) = a temporary limit, not a target: the app then suggests, raises and prefills nothing for that lift (see planTarget)
  ex:{
   // Monday
   p_incline_smith:{en:"Incline Smith Machine",m:"chest",sets:[3,3,3],lo:6,hi:9,left:"2",rest:180,start:130,step:"+5 lb",note:"Upper chest: priority. Bench at 30°. Pain-free range."},
   p_wide_pulldown:{en:"Wide Pull-down",m:"back",sets:[3,3,3],lo:8,hi:10,left:"2",rest:180,start:180,step:"+1 pin",note:"Lats: priority. Chest up, elbows down to your sides. Controlled reps: no swinging, do not force the weight."},
   p_korean_press:{en:"Korean Chest Press",m:"chest",sets:[2,2,2],lo:8,hi:10,left:"2",rest:180,start:170,step:"+5 lb",note:"Skip it today if shoulder pain is 4 or more."},
   p_cable_row:{en:"Seated Cable Row",m:"back",sets:[2,2,2],lo:8,hi:10,left:"2",rest:180,start:180,step:"+1 pin",note:""},
-  p_straight_arm:{en:"Straight-arm Cable Pull-down",m:"back",sets:[3,3,3],lo:12,hi:15,left:"1",rest:120,start:null,step:"+1 pin",note:"Lats: priority. Arms almost straight, bar to your thighs. Controlled reps: slow on the way up, do not force the weight."},
+  p_straight_arm:{en:"Straight-arm Cable Pull-down",m:"back",sets:[3,3,3],lo:12,hi:15,left:"1",rest:120,start:null,startTxt:"one pin under 136 lb",step:"+1 pin",note:"Lats: priority. Arms almost straight, bar to your thighs. Controlled reps: slow on the way up, do not force the weight."},
   p_pushdown:{en:"Tricep Push Down",m:"triceps",sets:[2,2,2],lo:8,hi:12,left:"1",rest:90,start:160,step:"+1 pin",note:"Monday load. Saturday has its own card."},
   ex_c1792694982207:{en:"Avenger back thickness",m:"back",sets:[1,1,1],lo:8,hi:10,left:"2",rest:180,start:180,step:"+1 pin",note:""},
   // Tuesday
-  p_atlantis_lateral:{en:"Atlantis Side-Delt Raise",m:"shoulders",sets:[4,4,4],lo:10,hi:15,left:"1",rest:90,start:88,step:"+1 pin",note:"Side delts: priority, done first. Light enough to stop at the top of every rep."},
+  p_atlantis_lateral:{en:"Atlantis Side-Delt Raise",m:"shoulders",sets:[4,4,4],lo:10,hi:15,left:"1",rest:90,start:110,step:"+1 pin",note:"Side delts: priority, done first. Light enough to stop at the top of every rep."},
   p_ham_curl_a:{en:"Hamstring Curl",m:"hams",sets:[3,3,3],lo:8,hi:12,left:"1",rest:120,start:159,step:"+1 pin",note:"First leg lift: it warms up the knee."},
-  p_pro_squat:{en:"Pro Squat",m:"quads",sets:[3,3,3],lo:10,hi:15,left:"2",rest:180,start:330,step:"+10–20 lb",note:"Pain-free depth only. Light grip on the handles, wrist straight. Any knee pain: go lighter. Still hurts: skip it today."},
+  p_pro_squat:{en:"Pro Squat",m:"quads",sets:[3,3,3],lo:10,hi:15,left:"2",rest:180,start:null,max:300,step:"+10–20 lb",note:"This limit stays until your health check. Pain-free depth only. Light grip on the handles, wrist straight. Any pain: go lighter. Still hurts, or pain is 4 or more: skip it today."},
   p_leg_ext:{en:"Leg Extension",m:"quads",sets:[2,2,2],lo:12,hi:15,left:"1",rest:120,start:210,step:"+1 pin",note:"Lower for 2 seconds. Any knee pain: go lighter. Still hurts: skip it today."},
   p_calf_a:{en:"Calf Raise",m:"calves",sets:[3,3,3],lo:8,hi:12,left:"1",rest:90,start:300,step:"+10 lb",note:"Pause 1 second at the bottom."},
   p_abs:{en:"Abs Machine",m:"abs",sets:[2,2,2],lo:10,hi:15,left:"1",rest:90,start:180,step:"+1 pin",note:"Type the machine load, not your body weight. Short on time: cut this first."},
   // Thursday
-  p_rev_pulldown:{en:"Reverse-grip Pull-down",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:230,step:"+1 pin",note:"Lats: priority, done first. Controlled reps: do not force the weight."},
-  p_incline_db:{en:"Low-Incline Dumbbell Press",m:"chest",sets:[3,3,3],lo:8,hi:12,left:"2–3",rest:180,start:null,step:"the next dumbbells up",note:"Upper chest: priority. Low bench, about 30°. Type both dumbbells added together. Keep the shoulder comfortable. Pain 4 or more: do a low-to-high cable fly instead."},
+  p_rev_pulldown:{en:"Reverse-grip Pull-down",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:200,step:"+1 pin",note:"Lats: priority, done first. Controlled reps: do not force the weight."},
+  p_incline_db:{en:"Low-Incline Dumbbell Press",m:"chest",sets:[3,3,3],lo:8,hi:12,left:"2–3",rest:180,start:90,startTxt:"two 45 lb dumbbells (type 90)",step:"the next dumbbells up",note:"Upper chest: priority. Low bench, about 30°. Type both dumbbells added together. Keep the shoulder comfortable. Pain 4 or more: do a low-to-high cable fly instead."},
   p_cable_lateral:{en:"Leaning Cable Lateral Raise",m:"shoulders",sets:[3,3,3],lo:12,hi:15,left:"1",rest:90,start:null,startTxt:"the pin under 38.5 lb",step:"slower lowering first, then the next pin",note:"Side delts: priority. The cable, not the Atlantis machine."},
-  p_power_row:{en:"Super Power Roll",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:250,step:"+1 pin",note:""},
-  p_decline_press:{en:"Decline Chest Press",m:"chest",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:200,step:"+5 lb",note:"Same machine every week. It comes after the incline press, so it can feel heavier."},
+  p_power_row:{en:"Super Power Roll",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:220,step:"+1 pin",note:""},
+  p_decline_press:{en:"Decline Chest Press",m:"chest",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:190,step:"+5 lb",note:"Same machine every week. It comes after the incline press, so it can feel heavier."},
   p_chest_fly:{en:"Chest Fly",m:"chest",sets:[2,2,2],lo:12,hi:15,left:"1",rest:120,start:null,startTxt:"the pin under 90 lb",step:"+1 pin",note:"Stop the stretch before any shoulder pain. Short on time: cut this first."},
   p_reverse_fly:{en:"Reverse Fly",m:"shoulders",sets:[2,2,2],lo:12,hi:15,left:"1",rest:90,start:150,step:"+1 pin",note:"Rear delts."},
   p_cable_curl:{en:"Cable Straight Bar Curl",m:"biceps",sets:[2,2,2],lo:10,hi:12,left:"1",rest:90,start:123,step:"+1 pin",note:"Same station every week."},
   // Friday
   p_ham_curl_b:{en:"Hamstring Curl",m:"hams",sets:[2,2,2],lo:10,hi:15,left:"1",rest:120,start:159,step:"+1 pin",note:"Higher-rep day."},
-  p_hack_squat:{en:"Atlantis Hack Squat",m:"quads",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:630,step:"+10–20 lb",note:"Any knee pain: go lighter or use the leg press. Still hurts: skip it today."},
+  p_hack_squat:{en:"Atlantis Hack Squat",m:"quads",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:null,max:450,step:"+10–20 lb",note:"This limit stays until your health check. Any pain: go lighter or use the leg press. Still hurts, or pain is 4 or more: skip it today."},
   p_db_rdl:{en:"Pit Shark Deadlift",m:"hams",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:450,step:"+10–20 lb",note:"Flat back, slow lowering. Use 360 if anything hurts. Stop if your back hurts."},
   p_calf_b:{en:"Calf Raise",m:"calves",sets:[2,2,2],lo:10,hi:15,left:"1",rest:90,start:260,step:"+10 lb",note:"Pause 1 second at the bottom."},
   // Saturday
@@ -610,7 +611,7 @@ function installPlan(d){
  Object.keys(PLAN.ex).forEach(function(id){
   const x=PLAN.ex[id],old=p.exercises[id];
   p.exercises[id]={name:{en:x.en,vi:x.vi||x.en},muscle:x.m,defaultSets:x.sets[2],isFst7:false,restSec:x.rest,fst7:null,notes:(old&&old.notes)||"",
-   plan:{sets:x.sets.slice(),lo:x.lo,hi:x.hi,left:x.left,start:x.start,startTxt:x.startTxt||null,step:x.step,ease:x.ease?Object.assign({},x.ease):null,note:x.note||""}};
+   plan:{sets:x.sets.slice(),lo:x.lo,hi:x.hi,left:x.left,start:x.start,startTxt:x.startTxt||null,max:x.max||null,step:x.step,ease:x.ease?Object.assign({},x.ease):null,note:x.note||""}};
  });
  // cards that only ever carried a note in their name (a waist reading, a note about the day) and never held a set are not
  // carried into the plan days again. the past days keep them, so nothing that was typed is lost.
@@ -795,6 +796,7 @@ function planTag(def,exId){
   if((tg.kind==="start"||tg.kind==="same")&&tg.w!=null)tw=" @ "+fmtN(toDisp(tg.w,tg.unit||"lb"));
   else if(tg.kind==="up")tw=" ▲";
   else if(tg.kind==="down")tw=" ▼";
+  else if(tg.kind==="limit")tw=" · "+(vi?"tối đa ":"max ")+fmtN(toDisp(tg.max,"lb"));
  }
  return `<span class="ptag">${n}×${esc(planRange(now))}${esc(tw)} · ${esc(vi?"chừa":"leave")} ${esc(now.left)} · ⏱${esc(fmtDur(def.restSec))}</span>`;
 }
@@ -837,9 +839,11 @@ function lastAnyEntry(exId,dateStr){
    start = the plan's start load, until the lift has been logged on or after the plan's reset day
    up    = last time every planned set reached the top of the range at one weight
    down  = last time a set at the lightest weight used fell under the bottom of the range
-   same  = keep the weight and add a rep */
+   same  = keep the weight and add a rep
+   limit = the lift has a temporary limit (max): no weight is suggested, prefilled or raised until the limit leaves the plan */
 function planTarget(exId,def,dateStr){
  const p=def.plan,pl=DB.program.plan||{},st=planStage(dateStr),now=planNow(def,dateStr);
+ if(p.max!=null)return {kind:"limit",w:null,unit:"lb",max:p.max,last:lastAnyEntry(exId,dateStr)}; // last = the newest session, easy weeks included
  const last=lastEntryBefore(exId,dateStr);
  if(st&&st.deload)return {kind:"easy",w:null,unit:"lb",ref:p.start,last:last};
  if(!last||(pl.reset&&dateStr>=pl.reset&&last.date<pl.reset))return {kind:"start",w:p.start,unit:"lb",last:last};
@@ -857,6 +861,8 @@ function planTargetText(tg,exId,def,dateStr){
  const p=def.plan,vi=DB.settings.lang==="vi",now=planNow(def,dateStr);
  const lb=function(w,u){return fmtN(toDisp(w,u||"lb"))+" "+unitLbl();};
  const setsTxt=function(en){return en.sets.map(function(x){return fmtN(toDisp(x.weight,x.unit))+"×"+x.reps;}).join(", ");};
+ if(tg.kind==="limit")return vi?("Giới hạn "+lb(tg.max)+", không phải mục tiêu, và chỉ khi không đau. Chọn mức tạ không đau, làm được "+now.lo+"–"+now.hi+" rep.")
+                               :(lb(tg.max)+" is a limit, not a target, and only if pain-free. Pick a pain-free weight you can do for "+now.lo+"–"+now.hi+" reps.");
  if(tg.kind==="easy"){
   if(tg.ref!=null)return vi?("Tuần nhẹ: khoảng "+lb(r5(tg.ref*0.9))+" (nhẹ hơn 10% so với mức "+lb(tg.ref)+" của tuần sau). Dừng khi còn 3–4 rep.")
                            :("Easy week: about "+lb(r5(tg.ref*0.9))+" (10% under next week's "+lb(tg.ref)+"). Stop with 3–4 reps left.");
@@ -885,8 +891,9 @@ function planBox(e,def){
  let h=`<div class="planbox">`;
  if(dl)h+=`<div class="pl1"><b>${n} ${esc(vi?"set":(n===1?"set":"sets"))}</b> · ${esc(vi?"dừng khi còn":"stop with")} <b>3–4</b> ${esc(vi?"rep":"reps left")} · ${esc(vi?"nghỉ":"rest")} <b>${esc(fmtDur(def.restSec))}</b></div>`;
  else h+=`<div class="pl1"><b>${n} × ${esc(planRange(now))}</b> ${esc(vi?"rep":"reps")} · ${esc(vi?"chừa":"leave")} <b>${esc(now.left)}</b> · ${esc(vi?"nghỉ":"rest")} <b>${esc(fmtDur(def.restSec))}</b></div>`;
- h+=`<div class="plT${tg.kind==="up"?" up":(tg.kind==="down"?" dn":"")}"><b>${esc(vi?"HÔM NAY":"TODAY")}</b> · ${esc(planTargetText(tg,e.exId,def,S.selDate))}</div>`;
- if(!dl)h+=`<div class="pl2">${esc(vi?("Mọi set đạt "+now.hi+" → "+now.step+" · có set dưới "+now.lo+" → giảm một nấc"):("Every set at "+now.hi+" → "+now.step+" · any set under "+now.lo+" → one step lighter"))}</div>`;
+ h+=`<div class="plT${tg.kind==="up"?" up":(tg.kind==="down"||tg.kind==="limit"?" dn":"")}"><b>${esc(vi?"HÔM NAY":"TODAY")}</b> · ${esc(planTargetText(tg,e.exId,def,S.selDate))}</div>`;
+ if(tg.kind==="limit")h+=`<div class="pl2">${esc(vi?"Chưa tăng tạ khi còn giới hạn này.":"No weight increases while this limit is on.")}</div>`;
+ else if(!dl)h+=`<div class="pl2">${esc(vi?("Mọi set đạt "+now.hi+" → "+now.step+" · có set dưới "+now.lo+" → giảm một nấc"):("Every set at "+now.hi+" → "+now.step+" · any set under "+now.lo+" → one step lighter"))}</div>`;
  if(p.note)h+=`<div class="pl3">${esc(p.note)}</div>`;
  const last=tg.last;
  if(last){
@@ -1431,7 +1438,7 @@ function exerciseCard(e,ei){
  h+=`<div class="ex-body">`;
  if(def.plan)h+=planBox(e,def);
  // last time + PR, right above the inputs (only the open card is visible, so only it is computed)
- if(open){try{const pl=def.plan?lastEntryBefore(e.exId,S.selDate):null;h+=recBox(e,pl?pl.date:null);}catch(_){}}
+ if(open){try{const pl=def.plan?(def.plan.max!=null?lastAnyEntry:lastEntryBefore)(e.exId,S.selDate):null;h+=recBox(e,pl?pl.date:null);}catch(_){}}
  // committed sets
  e.sets.forEach((st,i)=>{
   const rs=restOf(e.sets,i);
@@ -1515,6 +1522,7 @@ function getGhost(exId,idx,cur){
   if(tg.kind==="same"&&last&&!tg.mixed){const st=last.sets[Math.min(idx,last.sets.length-1)];g={w:tg.w,r:st.reps,unit:tg.unit||st.unit};}
   else if(tg.kind==="start"&&def.plan.start!=null){g.w=def.plan.start;g.unit="lb";}
   if(cur&&cur.sets&&cur.sets.length){const ls=cur.sets[cur.sets.length-1];g.w=ls.weight;g.unit=ls.unit;if(g.r==null)g.r=ls.reps;}
+  if(def.plan.max!=null&&g.w!=null&&toDisp(g.w,g.unit)>toDisp(def.plan.max,"lb")+0.001)g.w=null; // a weight over the limit is never prefilled
   return g;
  }
  const sess=completedSessions().filter(s=>s.date<S.selDate).reverse();
