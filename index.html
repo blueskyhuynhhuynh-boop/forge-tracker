@@ -2334,7 +2334,7 @@ function sessionCard(s,hit){
    p = measurable pass, e = evidence to record, m = what to do if missed. Ticks are saved in DB.ms and travel with the backup.
    A "rep" group repeats every week (Mon–Sun) and keeps one set of ticks per week. */
 const MILESTONES={
- focus:{to:"2026-12-06",text:"Log every meal this week. In the gym: the weight on the card, every set inside the rep range."},
+ focus:{to:"2026-12-13",text:"The weight the card shows, every set inside the rep range. Book the health check on Monday."},
  groups:[
   {k:"w2",t:"This week · Nov 30 – Dec 6",items:[
    {id:"w2-coach",d:"2026-11-30",a:"Send the coach your weekly update",p:"Sent with weight average, waist, training energy and your questions",e:"The coach's reply",m:"Send it Tuesday morning"},
@@ -2345,6 +2345,13 @@ const MILESTONES={
    {id:"w2-tape",d:"2026-12-05",a:"Tape measures: 9 numbers",p:"Shoulders, chest, waist, arm R/L, thigh R/L, calf R/L to 1/4 in, in the morning",e:"Day note",m:"Measure Sunday morning"},
    {id:"w2-photos",d:"2026-12-05",a:"Quick photos: 4 quarter turns",p:"Front, right side, back, left side. Same spot as the last video, feet in frame.",e:"Photo or video file",m:"Shoot Sunday morning"},
    {id:"w2-food",d:"2026-12-06",a:"Log every meal for 7 days",p:"7 of 7 day totals saved, Nov 30 to Dec 6",e:"Food records",m:"Photo-log any meal you missed"}
+  ]},
+  {k:"w3",t:"Week of Dec 7 – 13",items:[
+   {id:"w3-book",d:"2026-12-07",a:"Book the health check",p:"Appointment made, to be seen before Dec 18",e:"Appointment date",m:"Call again the next morning"},
+   {id:"w3-fat",d:"2026-12-07",a:"Ask the coach when to raise fat",p:"Asked about 45 g, then 50, then 55",e:"The coach's reply",m:"Ask in the next update"},
+   {id:"w3-card",d:"2026-12-12",a:"Use the weight the card shows",p:"70% of sets inside the rep range; no weight raised after set 1",e:"Workout log",m:"One step lighter on any lift that fell short"},
+   {id:"w3-food",d:"2026-12-13",a:"Log every meal for 7 days",p:"7 of 7 day totals saved, Dec 7 to 13",e:"Food records",m:"Photo-log any meal you missed"},
+   {id:"w3-checkin",d:"2026-12-13",a:"Sunday check-in",p:"Backup, scale export, food records, energy and the 6 lines sent",e:"Your message",m:"Send it Monday"}
   ]},
   {k:"wk",t:"Every week · Nov 30 – Feb 14",rep:true,from:"2026-11-30",to:"2027-02-14",items:[
    {id:"wk-sessions",d:"Mon–Sat",a:"5 sessions, priority sets first",p:"5 of 5 (3 of 3 from Dec 19 to Jan 3). Side delts, lats and upper chest before the rest.",e:"Workout log",m:"Move a missed day to Wednesday"},
