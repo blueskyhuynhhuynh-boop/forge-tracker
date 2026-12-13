@@ -1,7 +1,7 @@
 /* FORGE service worker — offline shell.
    Strategy: network-first for the page (so updates always land),
    cache-first + background refresh for static assets. */
-const VERSION = 'forge-2026-12-13-1';
+const VERSION = 'forge-2026-12-13-2';
 const CORE = [
   './',
   './manifest.webmanifest',
@@ -14,8 +14,10 @@ const CORE = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    // allSettled: one missing asset must never abort the whole install
-    await Promise.allSettled(CORE.map(u => cache.add(new Request(u, { cache: 'reload' }))));
+    // the page itself is required: if it cannot be saved, the install stops and the version already on the phone keeps working offline
+    await cache.add(new Request('./', { cache: 'reload' }));
+    // allSettled: a missing icon must never stop the install
+    await Promise.allSettled(CORE.slice(1).map(u => cache.add(new Request(u, { cache: 'reload' }))));
     await self.skipWaiting();
   })());
 });
@@ -40,6 +42,7 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(req);
+        if (fresh.status >= 400) throw new Error('server ' + fresh.status); // an error page must not hide the saved app
         if (fresh && fresh.ok) {
           const cache = await caches.open(VERSION);
           cache.put('./', fresh.clone());

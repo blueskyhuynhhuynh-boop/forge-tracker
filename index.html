@@ -133,7 +133,9 @@ main{padding:var(--s2) var(--s4) var(--s5);animation:fadein .22s var(--ease-in)}
 .stepper button:active{background:var(--bg-3);color:var(--gold)}
 .stepper input{flex:1;width:100%;min-width:0;text-align:center;background:none;border:none;outline:none;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:2rem;font-weight:700;color:var(--tx-1);padding:0}
 .stepper input::placeholder{color:var(--ghost);font-weight:600}
-@media (max-width:420px){.stepper button{width:44px}.stepper input{font-size:1.375rem}}
+@media (max-width:480px){.stepper button{width:44px}.stepper input{font-size:1.3125rem}.stepcol:first-child{flex:1.2}} /* 5 characters (102.5) must fit in the weight box */
+@media (max-width:389px){.stepper input{font-size:1.125rem}}
+@media (max-width:374px){.stepgrid{flex-direction:column}.stepper input{font-size:1.3125rem}}
 .fstlock{display:flex;align-items:center;justify-content:center;gap:8px;height:64px;background:var(--fst-wash);border:1px solid rgba(176,97,255,.4);border-radius:var(--r-md);font-family:var(--mono);font-weight:700;color:#c89bff;font-size:1.1rem}
 .fstlock .unlock{width:34px;height:34px;border-radius:8px;background:rgba(176,97,255,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem}
 .logbtn{width:100%;height:60px;margin-top:var(--s3);border-radius:var(--r-md);background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#1a1303;font-size:1.0625rem;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s var(--ease-out),filter .12s}
@@ -144,6 +146,9 @@ main{padding:var(--s2) var(--s4) var(--s5);animation:fadein .22s var(--ease-in)}
 .rowbtns{display:flex;gap:var(--s2);margin-top:var(--s3)}
 .minib{flex:1;height:42px;border-radius:var(--r-sm);background:var(--bg-1);border:1px solid var(--line);color:var(--tx-2);font-size:.8125rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .minib:active{background:var(--bg-3);color:var(--tx-1)}
+.altrow{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 10px;font-size:.75rem;color:var(--tx-3)}
+.altrow span{flex:1 0 100%}
+.altrow .minib{flex:1 1 40%;height:auto;min-height:44px;padding:8px 10px;line-height:1.25}
 .rpeline{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:var(--s3);font-size:.8125rem;color:var(--tx-3)}
 .rpeline input{width:60px;height:36px;text-align:center;background:var(--bg-1);border:1px solid var(--line);border-radius:6px;font-family:var(--mono);font-weight:700;color:var(--tx-1)}
 
@@ -547,58 +552,73 @@ const MOTIVATE=[
  {en:"Compete against yesterday's numbers first.",vi:"Trước tiên hãy thắng những con số của hôm qua."}
 ];
 
-/* ---------- BUILT-IN PLAN (block v4: Nov 23 – Dec 19, 2026) ----------
+/* ---------- BUILT-IN PLAN (block v6: Nov 23 – Dec 19, 2026) ----------
    sets = [weeks 1-2, weeks 3-4, week 5+]. Loads are lb. Dumbbell loads are both dumbbells added.
    Week 1 (Nov 23–29) is the easy week. "reset" is the first day of the new start loads: until a lift has been
    logged on or after that day, its card asks for the start load and not the load used before.
+   A lift can have its own "reset" day: it then shows its start load again until it is logged on or after that day.
+   "dates" moves a workout to another date, in one week only.
+   "alts" = cards that can take the same place in a workout (another machine, or an easier option): one tap swaps them for one day.
+   "swap" = old card : new card, for a day that was already started when the plan is installed.
    Order inside a day: the priority muscles (side delts, lats, upper chest) come first.
    Bump PLAN.id to re-install an edited plan; logged sets are never touched by an install. */
 const PLAN={
- id:"r0-2026-11-v5",start:"2026-11-23",weeks:4,deloadWeek:1,deloadWeeks:[1],reset:"2026-11-30",
+ id:"r0-2026-12-v6",start:"2026-11-23",weeks:4,deloadWeek:1,deloadWeeks:[1],reset:"2026-11-30",
  week:{mon:"p_cba",tue:"p_lega",wed:"rest",thu:"p_bcb",fri:"p_legb",sat:"p_sha",sun:"rest"},
+ dates:{"2026-12-16":"p_sha","2026-12-19":"rest"},
+ alts:{
+  p_cba:[["p_mt_incline","p_incline_smith","p_low_high_fly"],["ex_c1792694982207","p_cable_row"]],
+  p_lega:[["p_standing_lateral","p_atlantis_lateral","p_lateral_machine"]],
+  p_bcb:[["p_adv_incline","p_incline_db","p_low_high_fly"]]
+ },
+ swap:{p_incline_smith:"p_mt_incline",p_cable_row:"ex_c1792694982207",p_atlantis_lateral:"p_standing_lateral",p_incline_db:"p_adv_incline"},
  workouts:{
-  p_cba:{en:"Chest + Back A",vi:"Ngực + Lưng A",min:65,muscles:["chest","back","triceps"],ex:["p_incline_smith","p_wide_pulldown","p_korean_press","p_cable_row","p_straight_arm","p_pushdown","ex_c1792694982207"]},
-  p_lega:{en:"Legs A",vi:"Chân A",min:65,muscles:["shoulders","hams","quads","calves","abs"],ex:["p_atlantis_lateral","p_ham_curl_a","p_pro_squat","p_leg_ext","p_calf_a","p_abs"]},
-  p_bcb:{en:"Back + Chest B",vi:"Lưng + Ngực B",min:80,muscles:["back","chest","shoulders","biceps"],ex:["p_rev_pulldown","p_incline_db","p_cable_lateral","p_power_row","p_decline_press","p_chest_fly","p_reverse_fly","p_cable_curl"]},
+  p_cba:{en:"Chest + Back A",vi:"Ngực + Lưng A",min:65,muscles:["chest","back","triceps"],ex:["p_mt_incline","p_wide_pulldown","p_korean_press","ex_c1792694982207","p_straight_arm","p_pushdown"]},
+  p_lega:{en:"Legs A",vi:"Chân A",min:65,muscles:["shoulders","hams","quads","calves","abs"],ex:["p_standing_lateral","p_ham_curl_a","p_pro_squat","p_leg_ext","p_calf_a","p_abs"]},
+  p_bcb:{en:"Back + Chest B",vi:"Lưng + Ngực B",min:80,muscles:["back","chest","shoulders","biceps"],ex:["p_rev_pulldown","p_adv_incline","p_cable_lateral","p_power_row","p_decline_press","p_chest_fly","p_reverse_fly","p_cable_curl"]},
   p_legb:{en:"Legs B",vi:"Chân B",min:45,muscles:["hams","quads","calves","abs"],ex:["p_ham_curl_b","p_hack_squat","p_db_rdl","p_calf_b","p_abs"]},
   p_sha:{en:"Shoulders + Arms",vi:"Vai + Tay",min:55,muscles:["shoulders","biceps","triceps"],ex:["p_lateral_machine","p_panatta_press","p_reverse_fly","p_db_curl","p_pushdown_b","p_cable_tricep"]}
  },
  // max (optional) = a temporary limit, not a target: the app then suggests, raises and prefills nothing for that lift (see planTarget)
  ex:{
   // Monday
-  p_incline_smith:{en:"Incline Smith Machine",m:"chest",sets:[3,3,3],lo:6,hi:9,left:"2",rest:180,start:130,step:"+5 lb",note:"Upper chest: priority. Bench at 30°. Pain-free range."},
+  p_mt_incline:{en:"M-Torture Incline",m:"chest",sets:[3,3,3],lo:6,hi:9,left:"2",rest:180,start:150,reset:"2026-12-14",step:"+5 lb",note:"Upper chest: priority. Keep the shoulder comfortable. Pain 3: use 140. Pain 4 or more: no press, tap Low-to-High Fly below."},
+  p_low_high_fly:{en:"Low-to-High Fly",m:"chest",sets:[3,3,3],lo:12,hi:15,left:"2–3",rest:120,start:null,startTxt:"a light, pain-free pin",step:"+1 pin, only if shoulder pain is 0 to 2",note:"Cables set low, hands finish at eye level. Only if it does not hurt. Type the pin of one side."},
+  p_incline_smith:{en:"Incline Smith Machine",m:"chest",sets:[3,3,3],lo:6,hi:9,left:"2",rest:180,start:120,reset:"2026-12-14",step:"+5 lb",note:"Upper chest: priority. Bench at 30°. Pain-free range. Pain 4 or more: no press, tap Low-to-High Fly below."},
   p_wide_pulldown:{en:"Wide Pull-down",m:"back",sets:[3,3,3],lo:8,hi:10,left:"2",rest:180,start:180,step:"+1 pin",note:"Lats: priority. Chest up, elbows down to your sides. Controlled reps: no swinging, do not force the weight."},
   p_korean_press:{en:"Korean Chest Press",m:"chest",sets:[2,2,2],lo:8,hi:10,left:"2",rest:180,start:170,step:"+5 lb",note:"Skip it today if shoulder pain is 4 or more."},
-  p_cable_row:{en:"Seated Cable Row",m:"back",sets:[2,2,2],lo:8,hi:10,left:"2",rest:180,start:180,step:"+1 pin",note:""},
+  p_cable_row:{en:"Seated Cable Row",m:"back",sets:[2,3,3],lo:8,hi:10,left:"2",rest:180,start:180,step:"+1 pin",note:""},
   p_straight_arm:{en:"Straight-arm Cable Pull-down",m:"back",sets:[3,3,3],lo:12,hi:15,left:"1",rest:120,start:null,startTxt:"one pin under 136 lb",step:"+1 pin",note:"Lats: priority. Arms almost straight, bar to your thighs. Controlled reps: slow on the way up, do not force the weight."},
-  p_pushdown:{en:"Tricep Push Down",m:"triceps",sets:[2,2,2],lo:8,hi:12,left:"1",rest:90,start:160,step:"+1 pin",note:"Monday load. Saturday has its own card."},
-  ex_c1792694982207:{en:"Avenger back thickness",m:"back",sets:[1,1,1],lo:8,hi:10,left:"2",rest:180,start:180,step:"+1 pin",note:""},
+  p_pushdown:{en:"Tricep Push Down",m:"triceps",sets:[2,2,2],lo:8,hi:12,left:"1",rest:90,start:160,step:"+1 pin",note:"Monday load. Shoulders + Arms has its own card."},
+  ex_c1792694982207:{en:"Avenger back thickness",m:"back",sets:[1,3,3],lo:8,hi:10,left:"2",rest:180,start:140,reset:"2026-12-14",step:"+1 pin",note:""},
   // Tuesday
+  p_standing_lateral:{en:"Standing Side Raise (Atlantis)",m:"shoulders",sets:[4,4,4],lo:10,hi:15,left:"1",rest:90,start:88,step:"+1 pin",note:"Side delts: priority, done first. Light enough to stop at the top of every rep. The other Atlantis machine uses other weights: swap below."},
   p_atlantis_lateral:{en:"Atlantis Side-Delt Raise",m:"shoulders",sets:[4,4,4],lo:10,hi:15,left:"1",rest:90,start:110,step:"+1 pin",note:"Side delts: priority, done first. Light enough to stop at the top of every rep."},
   p_ham_curl_a:{en:"Hamstring Curl",m:"hams",sets:[3,3,3],lo:8,hi:12,left:"1",rest:120,start:159,step:"+1 pin",note:"First leg lift: it warms up the knee."},
   p_pro_squat:{en:"Pro Squat",m:"quads",sets:[3,3,3],lo:10,hi:15,left:"2",rest:180,start:null,max:300,step:"+10–20 lb",note:"This limit stays until your health check. Pain-free depth only. Light grip on the handles, wrist straight. Any pain: go lighter. Still hurts, or pain is 4 or more: skip it today."},
   p_leg_ext:{en:"Leg Extension",m:"quads",sets:[2,2,2],lo:12,hi:15,left:"1",rest:120,start:210,step:"+1 pin",note:"Lower for 2 seconds. Any knee pain: go lighter. Still hurts: skip it today."},
-  p_calf_a:{en:"Calf Raise",m:"calves",sets:[3,3,3],lo:8,hi:12,left:"1",rest:90,start:300,step:"+10 lb",note:"Pause 1 second at the bottom."},
+  p_calf_a:{en:"Calf Raise",m:"calves",sets:[3,3,3],lo:8,hi:12,left:"1",rest:90,start:300,reset:"2026-12-14",step:"+10 lb",note:"Pause 1 second at the bottom."},
   p_abs:{en:"Abs Machine",m:"abs",sets:[2,2,2],lo:10,hi:15,left:"1",rest:90,start:180,step:"+1 pin",note:"Type the machine load, not your body weight. Short on time: cut this first."},
   // Thursday
-  p_rev_pulldown:{en:"Reverse-grip Pull-down",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:200,step:"+1 pin",note:"Lats: priority, done first. Controlled reps: do not force the weight."},
-  p_incline_db:{en:"Low-Incline Dumbbell Press",m:"chest",sets:[3,3,3],lo:8,hi:12,left:"2–3",rest:180,start:90,startTxt:"two 45 lb dumbbells (type 90)",step:"the next dumbbells up",note:"Upper chest: priority. Low bench, about 30°. Type both dumbbells added together. Keep the shoulder comfortable. Pain 4 or more: do a low-to-high cable fly instead."},
+  p_rev_pulldown:{en:"Reverse-grip Pull-down",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:230,reset:"2026-12-14",step:"+1 pin",note:"Lats: priority, done first. Controlled reps: do not force the weight."},
+  p_adv_incline:{en:"Advance Incline Press",m:"chest",sets:[3,3,3],lo:8,hi:12,left:"2–3",rest:180,start:160,reset:"2026-12-14",step:"+5 lb",note:"Upper chest: priority. Keep the shoulder comfortable. Pain 3: use 140. Pain 4 or more: no press, tap Low-to-High Fly below."},
+  p_incline_db:{en:"Low-Incline Dumbbell Press",m:"chest",sets:[3,3,3],lo:8,hi:12,left:"2–3",rest:180,start:90,reset:"2026-12-14",startTxt:"two 45 lb dumbbells (type 90)",step:"the next dumbbells up",note:"Upper chest: priority. Low bench, about 30°. Type both dumbbells added together. Keep the shoulder comfortable. Pain 4 or more: do a low-to-high cable fly instead."},
   p_cable_lateral:{en:"Leaning Cable Lateral Raise",m:"shoulders",sets:[3,3,3],lo:12,hi:15,left:"1",rest:90,start:null,startTxt:"the pin under 38.5 lb",step:"slower lowering first, then the next pin",note:"Side delts: priority. The cable, not the Atlantis machine."},
-  p_power_row:{en:"Super Power Roll",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:220,step:"+1 pin",note:""},
-  p_decline_press:{en:"Decline Chest Press",m:"chest",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:190,step:"+5 lb",note:"Same machine every week. It comes after the incline press, so it can feel heavier."},
+  p_power_row:{en:"Super Power Roll",m:"back",sets:[3,3,3],lo:8,hi:12,left:"2",rest:180,start:200,reset:"2026-12-14",step:"+1 pin",note:""},
+  p_decline_press:{en:"Decline Chest Press",m:"chest",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:180,reset:"2026-12-14",step:"+5 lb",note:"Shoulder pain 3: use 140. 4 or more: skip it today. Same machine every week. It comes after the incline press, so it can feel heavier."},
   p_chest_fly:{en:"Chest Fly",m:"chest",sets:[2,2,2],lo:12,hi:15,left:"1",rest:120,start:null,startTxt:"the pin under 90 lb",step:"+1 pin",note:"Stop the stretch before any shoulder pain. Short on time: cut this first."},
-  p_reverse_fly:{en:"Reverse Fly",m:"shoulders",sets:[2,2,2],lo:12,hi:15,left:"1",rest:90,start:150,step:"+1 pin",note:"Rear delts."},
-  p_cable_curl:{en:"Cable Straight Bar Curl",m:"biceps",sets:[2,2,2],lo:10,hi:12,left:"1",rest:90,start:123,step:"+1 pin",note:"Same station every week."},
+  p_reverse_fly:{en:"Reverse Fly",m:"shoulders",sets:[2,2,2],lo:12,hi:15,left:"1",rest:90,start:180,reset:"2026-12-14",step:"+1 pin",note:"Rear delts."},
+  p_cable_curl:{en:"Cable Straight Bar Curl",m:"biceps",sets:[2,2,2],lo:10,hi:12,left:"1",rest:90,start:123,reset:"2026-12-14",step:"+1 pin",note:"Same station every week."},
   // Friday
   p_ham_curl_b:{en:"Hamstring Curl",m:"hams",sets:[2,2,2],lo:10,hi:15,left:"1",rest:120,start:159,step:"+1 pin",note:"Higher-rep day."},
   p_hack_squat:{en:"Atlantis Hack Squat",m:"quads",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:null,max:450,step:"+10–20 lb",note:"This limit stays until your health check. Any pain: go lighter or use the leg press. Still hurts, or pain is 4 or more: skip it today."},
   p_db_rdl:{en:"Pit Shark Deadlift",m:"hams",sets:[2,2,2],lo:8,hi:12,left:"2",rest:180,start:450,step:"+10–20 lb",note:"Flat back, slow lowering. Use 360 if anything hurts. Stop if your back hurts."},
   p_calf_b:{en:"Calf Raise",m:"calves",sets:[2,2,2],lo:10,hi:15,left:"1",rest:90,start:260,step:"+10 lb",note:"Pause 1 second at the bottom."},
   // Saturday
-  p_lateral_machine:{en:"Seated Shoulder Raise Machine",m:"shoulders",sets:[4,4,4],lo:12,hi:20,left:"1",rest:90,start:74,step:"+1 pin",note:"Side delts: priority, done first."},
+  p_lateral_machine:{en:"Seated Shoulder Raise Machine",m:"shoulders",sets:[4,4,4],lo:12,hi:20,left:"1",rest:90,start:74,reset:"2026-12-14",step:"+1 pin",note:"Side delts: priority, done first."},
   p_panatta_press:{en:"Panatta Shoulder Press",m:"shoulders",sets:[2,2,2],lo:8,hi:10,left:"2",rest:180,start:95,step:"+5 lb",note:"Both sets at ONE weight. First lift to drop if the front delt hurts: do 2 extra lateral-raise sets instead."},
   p_db_curl:{en:"Standing DB Curl",m:"biceps",sets:[3,3,3],lo:8,hi:12,left:"1",rest:90,start:100,startTxt:"two 50 lb dumbbells (type 100)",step:"two 55s (type 110)",note:"Type both dumbbells added together."},
-  p_pushdown_b:{en:"Tricep Push Down",m:"triceps",sets:[2,2,2],lo:8,hi:12,left:"1",rest:90,start:172,step:"+1 pin",note:"Saturday load. Monday has its own card."},
+  p_pushdown_b:{en:"Tricep Push Down",m:"triceps",sets:[2,2,2],lo:8,hi:12,left:"1",rest:90,start:172,step:"+1 pin",note:"Shoulders + Arms load. Monday has its own card."},
   p_cable_tricep:{en:"Cable Tricep",m:"triceps",sets:[2,2,2],lo:10,hi:15,left:"1",rest:90,start:102,step:"+1 pin",note:"Arms at your sides. No overhead work for now."}
  }
 };
@@ -611,7 +631,7 @@ function installPlan(d){
  Object.keys(PLAN.ex).forEach(function(id){
   const x=PLAN.ex[id],old=p.exercises[id];
   p.exercises[id]={name:{en:x.en,vi:x.vi||x.en},muscle:x.m,defaultSets:x.sets[2],isFst7:false,restSec:x.rest,fst7:null,notes:(old&&old.notes)||"",
-   plan:{sets:x.sets.slice(),lo:x.lo,hi:x.hi,left:x.left,start:x.start,startTxt:x.startTxt||null,max:x.max||null,step:x.step,ease:x.ease?Object.assign({},x.ease):null,note:x.note||""}};
+   plan:{sets:x.sets.slice(),lo:x.lo,hi:x.hi,left:x.left,start:x.start,startTxt:x.startTxt||null,max:x.max||null,reset:x.reset||null,step:x.step,ease:x.ease?Object.assign({},x.ease):null,note:x.note||""}};
  });
  // cards that only ever carried a note in their name (a waist reading, a note about the day) and never held a set are not
  // carried into the plan days again. the past days keep them, so nothing that was typed is lost.
@@ -626,15 +646,30 @@ function installPlan(d){
  });
  p.cycle=p.cycle||{onDays:3,offDays:1,startDate:PLAN.start,order:[]};
  // "from" = the first day the weekly plan decides what a day is; earlier days keep the old rotation
- p.plan={id:PLAN.id,start:PLAN.start,weeks:PLAN.weeks,deloadWeek:PLAN.deloadWeek,deloadWeeks:(PLAN.deloadWeeks||[PLAN.deloadWeek]).slice(),reset:PLAN.reset||null,week:Object.assign({},PLAN.week),from:(p.plan&&p.plan.from)||todayISO(),installedAt:new Date().toISOString()};
+ p.plan={id:PLAN.id,start:PLAN.start,weeks:PLAN.weeks,deloadWeek:PLAN.deloadWeek,deloadWeeks:(PLAN.deloadWeeks||[PLAN.deloadWeek]).slice(),reset:PLAN.reset||null,week:Object.assign({},PLAN.week),dates:Object.assign({},PLAN.dates),from:(p.plan&&p.plan.from)||todayISO(),installedAt:new Date().toISOString()};
  // days from today on that hold nothing at all (no set, cardio, note or tick) were auto-built from the old lists: let them rebuild from the plan.
  // anything with a logged set is left exactly as it is.
  const today=todayISO();
+ // an empty card, built from d only: DB is not there yet when a saved log is being loaded
+ const blank=function(id){const x=p.exercises[id];return {exId:id,name:{en:x.name.en,vi:x.name.vi},muscle:x.muscle,isFst7:false,defaultSets:x.defaultSets,restSec:x.restSec,fst7:null,fstWeight:null,fstUnlocked:false,note:"",sets:[]};};
  Object.keys(d.sessions||{}).forEach(function(k){
   const s=d.sessions[k];if(!s||k<today)return;
   const logged=(s.entries||[]).some(function(e){return e.sets&&e.sets.length>0;});
   const ticked=!!(s.checks&&Object.keys(s.checks).some(function(c){return s.checks[c];}));
-  if(!logged&&s.cardioMin==null&&!s.note&&!ticked)delete d.sessions[k];
+  if(!logged&&s.cardioMin==null&&!s.note&&!ticked){delete d.sessions[k];return;}
+  if(!Array.isArray(s.entries))return;
+  // a day that already holds something stays. no set yet, and the plan moved a workout to or from this date: take the new one
+  const usual=PLAN.week[DOW[parseLocal(k).getDay()]]||"rest",want=PLAN.dates[k]||usual;
+  if(!logged&&want!==usual&&s.workoutKey===usual){
+   s.workoutKey=want;s.type=want==="rest"?"rest":"lift";s.entries=want==="rest"?[]:PLAN.workouts[want].ex.map(blank);return;
+  }
+  // its still empty cards of a replaced machine become the new card; when the new card is already there, the empty old one goes
+  s.entries=s.entries.filter(function(e){
+   const to=e&&PLAN.swap[e.exId];
+   if(!to||(e.sets&&e.sets.length))return true;
+   if(s.entries.some(function(o){return o&&o.exId===to;}))return false;
+   const b=blank(to);b.note=e.note||"";Object.assign(e,b);return true;
+  });
  });
  return d;
 }
@@ -716,6 +751,51 @@ function fixupData(d){
    FIXED++;
   });
  }catch(_){}
+ // Dec 1-10 (correction of 2026-12-13): lifts done on another machine than the card says, or typed only in the day note.
+ // each line runs only while its exact old data is still there. no set is dropped or changed, and the day notes stay as typed.
+ // the mark in d.fixes lets them run once per log: a day changed by hand afterwards stays as it is. an older backup has no mark, so it is corrected when it is loaded.
+ const ex=(d.program&&d.program.exercises)||{},days=d.sessions||{};
+ const recard=function(e,to){const x=ex[to];e.exId=to;e.name={en:x.name.en,vi:x.name.vi};e.muscle=x.muscle;e.defaultSets=x.defaultSets;e.restSec=x.restSec;FIXED++;};
+ const at=function(day,id){const s=days[day];return s&&Array.isArray(s.entries)?s.entries.find(function(e){return e&&e.exId===id&&Array.isArray(e.sets);}):null;};
+ const holds=function(e,want){return !!e&&Array.isArray(e.sets)&&e.sets.length===want.length&&e.sets.every(function(st,k){return !!st&&st.weight===want[k][0]&&st.reps===want[k][1]&&st.unit==="lb";});};
+ const marks=d.fixes&&typeof d.fixes==="object"&&!Array.isArray(d.fixes)?d.fixes:(d.fixes={}),first=!marks.dec13;marks.dec13=1;
+ if(first)try{
+  // saved on the card of another machine: the same sets, on the card of the machine that was used
+  [["2026-12-01",[[75,12],[75,13],[75,10],[75,11]]],["2026-12-08",[[88,12],[88,11]]]].forEach(function(f){
+   const e=at(f[0],"p_atlantis_lateral");
+   if(ex.p_standing_lateral&&holds(e,f[1])&&!at(f[0],"p_standing_lateral"))recard(e,"p_standing_lateral");
+  });
+ }catch(_){}
+ try{
+  // a second card of a plan machine, made for one day: its sets join the plan card, and it leaves the weekly lists
+  const own="ex_c1796755590720",to="p_lateral_machine";
+  if(ex[own]&&!ex[own].plan&&ex[to]&&histTypoSame(ex[own].name.en,ex[to].name.en)){
+   Object.keys(days).forEach(function(k){
+    const e=at(k,own),o=at(k,to);if(!e)return;
+    if(!e.sets.length){days[k].entries=days[k].entries.filter(function(x){return x!==e;});FIXED++;return;}
+    if(o&&o.sets.length)return; // both hold sets: nothing is merged
+    if(o)days[k].entries=days[k].entries.filter(function(x){return x!==o;});
+    recard(e,to);
+   });
+   Object.keys(d.program.workouts||{}).forEach(function(k){
+    const w=d.program.workouts[k];if(!w||!Array.isArray(w.exerciseIds)||w.exerciseIds.indexOf(own)<0)return;
+    w.exerciseIds=w.exerciseIds.filter(function(id){return id!==own;});FIXED++;
+   });
+  }
+ }catch(_){}
+ if(first)try{
+  // typed only in the day note: saved as sets on that day's empty card (the time of each set is not known)
+  [["2026-12-07","p_incline_smith","p_mt_incline",[[140,9],[150,9],[160,9]],/torture/i],
+   ["2026-12-10","p_incline_db","p_adv_incline",[[140,12],[190,8],[160,12]],/advance/i]].forEach(function(f){
+   const e=at(f[0],f[1]),want=f[3];if(!e||e.sets.length||!ex[f[2]]||at(f[0],f[2]))return;
+   const note=" "+String(days[f[0]].note||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";
+   if(!f[4].test(note)||note.indexOf(" "+want.map(function(x){return x[0]+"x"+x[1];}).join(" ")+" ")<0)return;
+   // already added by hand on another card of that day: nothing to do
+   if(days[f[0]].entries.some(function(x){return x&&(holds(x,want)||(x.sets&&x.sets.length&&f[4].test((x.name&&x.name.en)||"")));}))return;
+   recard(e,f[2]);
+   e.sets=want.map(function(x,k){return {i:k+1,weight:x[0],unit:"lb",reps:x[1],rpe:null,done:true,isPR:false,e1rm:e1rm(x[0],x[1])};});
+  });
+ }catch(_){}
  return d;
 }
 function defaultDB(){const d=baseDB();installPlan(d);return d;}
@@ -725,16 +805,22 @@ function snapsOldestFirst(){try{return Object.keys(localStorage).filter(function
 function backupCurrent(){try{localStorage.setItem(KEY+".bak."+Date.now(),JSON.stringify(DB));return true;}catch(e){return false;}}
 const PLAN_DAYS=["mon","tue","wed","thu","fri","sat","sun"];
 const PLAN_DAY_LBL={en:{mon:"Mon",tue:"Tue",wed:"Wed",thu:"Thu",fri:"Fri",sat:"Sat",sun:"Sun"},vi:{mon:"T2",tue:"T3",wed:"T4",thu:"T5",fri:"T6",sat:"T7",sun:"CN"}};
+// the workout of each weekday in the week that is shown (the plan can move a workout in one week)
+function planWeekDays(){
+ const pl=DB.program.plan,mon=mondayOf(S.tab==="mission"?new Date(Date.now()+864e5):parseLocal(S.selDate));
+ return PLAN_DAYS.map(function(dk,i){const d=new Date(mon);d.setDate(d.getDate()+i);const iso=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());return (pl.dates&&pl.dates[iso])||pl.week[dk];});
+}
 function planOrder(){
  const pl=DB.program.plan;
  if(!pl||!pl.week)return DB.program.cycle.order;
- const out=[];PLAN_DAYS.forEach(function(dk){const k=pl.week[dk];if(k&&k!=="rest"&&out.indexOf(k)<0&&DB.program.workouts[k])out.push(k);});
+ const out=[];planWeekDays().concat(PLAN_DAYS.map(function(dk){return pl.week[dk];})).forEach(function(k){if(k&&k!=="rest"&&out.indexOf(k)<0&&DB.program.workouts[k])out.push(k);});
  return out;
 }
 function planDayLabel(k){
  const pl=DB.program.plan;if(!pl||!pl.week)return"";
  const L=PLAN_DAY_LBL[DB.settings.lang==="vi"?"vi":"en"];
- return PLAN_DAYS.filter(function(dk){return pl.week[dk]===k;}).map(function(dk){return L[dk];}).join("/");
+ const days=planWeekDays();
+ return PLAN_DAYS.filter(function(dk,i){return days[i]===k;}).map(function(dk){return L[dk];}).join("/");
 }
 function planWeek(dateStr){
  const pl=DB.program.plan;if(!pl)return null;
@@ -782,7 +868,7 @@ function planBrief(wk,dateStr){
   L.push(vi?"Cùng một mức tạ cho mọi set chính. Mỗi buổi cố thêm 1 rep.":"Same weight on every hard set. Try to add 1 rep each session.");
   if(st&&st.w<=2)L.push(vi?"Làm quen: dùng mức tạ ghi sẵn. Nếu set 1 thấp hơn khoảng rep, giảm 5–10 lb ngay.":"Ease-in: use the start loads. If set 1 lands under the rep range, take 5–10 lb off right away.");
  }
- L.push(vi?"Đau 3/10: giữ tạ, không tăng (bài chân mà đau gối: giảm tạ). Đau từ 4: đổi bài.":"Pain 3 out of 10: same load, no progression (knee on a leg lift: go lighter). Pain 4 or more: swap the exercise.");
+ L.push(vi?"Đau 3/10: không tăng tạ. Bài nào ghi mức nhẹ hơn cho đau 3 thì dùng mức đó (bài chân mà đau gối: giảm tạ). Đau từ 4: đổi bài.":"Pain 3 out of 10: do not go up. Use the lighter weight if the card gives one for pain 3 (knee on a leg lift: go lighter). Pain 4 or more: swap the exercise.");
  return `<div class="card brief">${L.map(function(x){return "<div>"+esc(x)+"</div>";}).join("")}</div>`;
 }
 function planRange(p){return p.lo===p.hi?String(p.lo):(p.lo+"–"+p.hi);}
@@ -844,9 +930,9 @@ function lastAnyEntry(exId,dateStr){
 function planTarget(exId,def,dateStr){
  const p=def.plan,pl=DB.program.plan||{},st=planStage(dateStr),now=planNow(def,dateStr);
  if(p.max!=null)return {kind:"limit",w:null,unit:"lb",max:p.max,last:lastAnyEntry(exId,dateStr)}; // last = the newest session, easy weeks included
- const last=lastEntryBefore(exId,dateStr);
+ const last=lastEntryBefore(exId,dateStr),rs=p.reset||pl.reset; // the lift's own reset day, or the plan's
  if(st&&st.deload)return {kind:"easy",w:null,unit:"lb",ref:p.start,last:last};
- if(!last||(pl.reset&&dateStr>=pl.reset&&last.date<pl.reset))return {kind:"start",w:p.start,unit:"lb",last:last};
+ if(!last||(rs&&dateStr>=rs&&last.date<rs))return {kind:"start",w:p.start,unit:"lb",last:last};
  const u=last.sets[0].unit;
  if(planGoUp(def,last,dateStr))return {kind:"up",w:last.sets[0].weight,unit:u,last:last};
  // the weights used last time, heaviest first. a weight "held" when every set done at it reached the bottom of the range.
@@ -855,7 +941,8 @@ function planTarget(exId,def,dateStr){
  const held=ws.filter(function(w){return last.sets.filter(function(x){return Math.abs(x.weight-w)<0.001;}).every(function(x){return x.reps>=now.lo;});});
  // no weight held, not even the lightest: one step under it. otherwise the heaviest weight that held.
  if(!held.length)return {kind:"down",w:ws[ws.length-1],unit:u,last:last};
- return {kind:"same",w:held[0],unit:u,mixed:ws.length>1,last:last}; // mixed = more than one weight was used: the weight is shown but never prefilled
+ const top=last.sets.every(function(x){return Math.abs(x.weight-held[0])>=0.001||x.reps>=now.hi;}); // every set at that weight is already at the top of the range
+ return {kind:"same",w:held[0],unit:u,mixed:ws.length>1,top:top,last:last}; // mixed = more than one weight was used: the weight is shown but never prefilled
 }
 function planTargetText(tg,exId,def,dateStr){
  const p=def.plan,vi=DB.settings.lang==="vi",now=planNow(def,dateStr);
@@ -882,6 +969,7 @@ function planTargetText(tg,exId,def,dateStr){
                             :("Go up today: "+now.step+" (from "+lb(tg.w,tg.unit)+"). Every set hit "+now.hi+".");
  if(tg.kind==="down")return vi?("Hôm nay giảm: một nấc dưới "+lb(tg.w,tg.unit)+". Lần trước có set dưới "+now.lo+" rep.")
                               :("Go lighter today: one step under "+lb(tg.w,tg.unit)+". A set fell under "+now.lo+" reps last time.");
+ if(tg.mixed&&tg.top)return vi?(lb(tg.w,tg.unit)+" cho mọi set: hôm nay chỉ một mức tạ, "+now.lo+"–"+now.hi+" rep."):(lb(tg.w,tg.unit)+" on every set: one weight today, "+now.lo+"–"+now.hi+" reps.");
  if(tg.mixed)return vi?(lb(tg.w,tg.unit)+" cho mọi set: hôm nay chỉ một mức tạ. Hơn lần trước 1 rep."):(lb(tg.w,tg.unit)+" on every set: one weight today. Beat last time by 1 rep.");
  return vi?(lb(tg.w,tg.unit)+" cho mọi set. Hơn lần trước 1 rep."):(lb(tg.w,tg.unit)+" on every set. Beat last time by 1 rep.");
 }
@@ -1053,7 +1141,7 @@ function unitLbl(){return DB.settings.units;}
 function suggestedWorkout(dateStr){
  const pl=DB.program.plan;
  // fixed weekly plan from the day it was installed; earlier days are still read with the old rotation
- if(pl&&pl.week&&(!pl.from||dateStr>=pl.from))return pl.week[DOW[parseLocal(dateStr).getDay()]]||'rest';
+ if(pl&&pl.week&&(!pl.from||dateStr>=pl.from))return (pl.dates&&pl.dates[dateStr])||pl.week[DOW[parseLocal(dateStr).getDay()]]||'rest';
  const cy=DB.program.cycle;const order=cy.order;
  const start=parseLocal(cy.startDate||todayISO()),d=parseLocal(dateStr);
  const dayIndex=Math.round((d-start)/864e5);
@@ -1419,6 +1507,27 @@ function dayPicker(){
  h+='</div>';
  return h;
 }
+// the other cards that can take this card's place today (another machine, or an easier option).
+// no set yet: the other card replaces this one. sets logged already: this card keeps them and the other card is added under it, until the planned sets are done
+function altCards(e){
+ const s=DB.sessions[S.selDate],g=s&&DB.program.plan&&PLAN.alts[s.workoutKey];
+ if(!g||(e.sets.length&&e.sets.length>=plannedSets(DB.program.exercises[e.exId],S.selDate)))return [];
+ const grp=g.find(function(x){return x.indexOf(e.exId)>-1;})||[];
+ return grp.filter(function(id){return id!==e.exId&&DB.program.exercises[id]&&!s.entries.some(function(o){return o.exId===id;});});
+}
+function altRow(e){
+ const al=altCards(e);if(!al.length)return"";
+ const vi=DB.settings.lang==="vi",had=e.sets.length>0;
+ return `<div class="altrow"><span>${esc(had?(vi?"Thêm bài, chỉ hôm nay (set đã ghi vẫn giữ):":"Add, today only (your sets stay):"):(vi?"Đổi bài, chỉ hôm nay:":"Swap, today only:"))}</span>${al.map(function(id){return `<button class="minib" data-act="swapCard" data-exid="${e.exId}" data-to="${id}">${had?"+":"⇄"} ${esc(tn(DB.program.exercises[id].name))}</button>`;}).join("")}</div>`;
+}
+function swapCard(exId,to){
+ const s=ensureSession(S.selDate),e=s.entries.find(function(x){return x.exId===exId;});
+ if(!e||altCards(e).indexOf(to)<0)return;
+ const vi=DB.settings.lang==="vi",had=e.sets.length>0;
+ s.entries.splice(s.entries.indexOf(e)+(had?1:0),had?0:1,makeEntry(to,DB.program.exercises[to],S.selDate)); // a card that holds a set always stays
+ S.openEx=to;save();render();
+ toast((had?(vi?"Đã thêm hôm nay: ":"Added today: "):(vi?"Bài hôm nay: ":"Today: "))+tn(DB.program.exercises[to].name));
+}
 function exerciseCard(e,ei){
  const open=S.openEx===e.exId;
  const def=DB.program.exercises[e.exId]||{};
@@ -1436,7 +1545,7 @@ function exerciseCard(e,ei){
    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
  </div>`;
  h+=`<div class="ex-body">`;
- if(def.plan)h+=planBox(e,def);
+ if(def.plan)h+=planBox(e,def)+altRow(e);
  // last time + PR, right above the inputs (only the open card is visible, so only it is computed)
  if(open){try{const pl=def.plan?(def.plan.max!=null?lastAnyEntry:lastEntryBefore)(e.exId,S.selDate):null;h+=recBox(e,pl?pl.date:null);}catch(_){}}
  // committed sets
@@ -1661,12 +1770,14 @@ function repeatSet(exId,ok){
 }
 function delSet(exId,i){
  const s=ensureSession(S.selDate);const e=s.entries.find(x=>x.exId===exId);if(!e)return;
- const removed=e.sets.splice(i,1)[0];
+ const at=s.entries.indexOf(e),removed=e.sets.splice(i,1)[0];
  if(e.isFst7&&e.sets.length===0)e.fstWeight=null;
  e.sets.forEach((st,k)=>st.i=k+1);
  save();S.openEx=exId;render();
  toast(DB.settings.lang==="vi"?"Đã xóa set":"Set deleted",DB.settings.lang==="vi"?"Hoàn tác":"Undo",()=>{
-   e.sets.splice(i,0,removed);e.sets.forEach((st,k)=>st.i=k+1);if(e.isFst7&&e.sets.length)e.fstWeight=e.sets[0].weight;save();render();
+   // the card may have left the day since then (swapped, other workout): it comes back to its place, so the set is never lost
+   let c=s.entries.find(x=>x.exId===exId);if(!c){c=e;s.entries.splice(at,0,c);}
+   c.sets.splice(i,0,removed);c.sets.forEach((st,k)=>st.i=k+1);if(c.isFst7&&c.sets.length)c.fstWeight=c.sets[0].weight;S.openEx=exId;save();render();
  });
 }
 function copyWeek(exId,ok){
@@ -1895,7 +2006,7 @@ function drawHeat(){
  let streak=0;const d=new Date();
  for(let i=0;i<400;i++){const iso=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());const rest=workoutKeyFor(iso)==='rest';
    if(map[iso])streak++;else if(rest){/*rest day doesn't break streak*/}else if(i>0)break; d.setDate(d.getDate()-1);}
- ins.innerHTML=DB.settings.lang==="vi"?`Chuỗi hiện tại: <b>${streak} ${esc(t("streak"))}</b>. ${DB.program.plan?"Kế hoạch tuần: 5 buổi tập, nghỉ T4 và CN.":"Lịch 3 tập / 1 nghỉ."}`:`Current streak: <b>${streak} ${esc(t("streak"))}</b>. ${DB.program.plan?"Weekly plan: 5 training days, Wed and Sun off.":"3 on / 1 off rotation."}`;
+ ins.innerHTML=DB.settings.lang==="vi"?`Chuỗi hiện tại: <b>${streak} ${esc(t("streak"))}</b>. ${DB.program.plan?"Kế hoạch tuần: 5 buổi tập, 2 ngày nghỉ.":"Lịch 3 tập / 1 nghỉ."}`:`Current streak: <b>${streak} ${esc(t("streak"))}</b>. ${DB.program.plan?"Weekly plan: 5 training days, 2 rest days.":"3 on / 1 off rotation."}`;
 }
 
 /* ---------- CHART PRIMITIVES (hand-rolled SVG) ---------- */
@@ -2334,13 +2445,13 @@ function sessionCard(s,hit){
    p = measurable pass, e = evidence to record, m = what to do if missed. Ticks are saved in DB.ms and travel with the backup.
    A "rep" group repeats every week (Mon–Sun) and keeps one set of ticks per week. */
 const MILESTONES={
- focus:{to:"2026-12-20",text:"Five sessions, Monday to Friday. Shoulders + Arms is on Wednesday this week: open Wednesday and tap it at the top."},
+ focus:{to:"2026-12-20",text:"Five sessions, Monday to Friday. Shoulders + Arms is on Wednesday this week, and Saturday is a rest day."},
  groups:[
   {k:"w4",t:"Week of Dec 14 – 20",items:[
    {id:"w3-checkin",d:"2026-12-14",a:"Send last week's check-in",p:"Backup, scale export and food records sent. Weight average, waist and training energy sent to the coach",e:"Your message",m:"Send it Tuesday"},
    {id:"w3-book",d:"2026-12-14",a:"Book the health check",p:"Appointment made, to be seen by Fri Dec 18",e:"Appointment date",m:"Call again the next morning"},
    {id:"w3-fat",d:"2026-12-14",a:"Ask the coach when to raise fat",p:"Asked about 45 g, then 50, then 55",e:"The coach's reply",m:"Ask in the next update"},
-   {id:"w4-arms",d:"2026-12-16",a:"Shoulders + Arms on Wednesday",p:"Open Wednesday, tap Shoulders + Arms at the top, log every set",e:"Workout log",m:"Add the 4 side-raise sets to Friday"},
+   {id:"w4-arms",d:"2026-12-16",a:"Shoulders + Arms on Wednesday",p:"Every set logged. The app opens it on Wednesday by itself",e:"Workout log",m:"Add the 4 side-raise sets to Friday"},
    {id:"w2-pose",d:"2026-12-16",a:"Pick your favorite classic pose",p:"One pose chosen, with the coach",e:"The coach's reply",m:"Film both tries in Friday's video"},
    {id:"w4-card",d:"2026-12-18",a:"Use the weight the card shows",p:"70% of sets inside the rep range; no weight raised after set 1",e:"Workout log",m:"One step lighter on any lift that fell short"},
    {id:"w4-video",d:"2026-12-18",a:"Posing test video",p:"Before training, same spot, head and feet on the screen. 4 quarter turns to the right, then the five poses, 10 s each",e:"Video file",m:"The next test is Jan 16"},
@@ -2704,6 +2815,7 @@ document.addEventListener("click",e=>{
   case"addSet":addSet(id);break;
   case"repeatSet":repeatSet(id);break;
   case"delSet":delSet(id,+a.dataset.i);break;
+  case"swapCard":swapCard(id,a.dataset.to);break;
   case"copyWeek":copyWeek(id);break;
   case"fstUnlock":fstUnlock(id);break;
   case"toggleLang":DB.settings.lang=DB.settings.lang==="vi"?"en":"vi";save();render();break;
