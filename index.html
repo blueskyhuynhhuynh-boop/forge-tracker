@@ -384,6 +384,28 @@ svg [data-act]{cursor:pointer}
 .ms-mini .ms-mh+.ms-i{border-top:0}
 .ms-all{width:100%;margin-top:6px;height:38px;border-radius:var(--r-sm);background:var(--bg-1);border:1px solid var(--line);color:var(--tx-2);font-family:inherit;font-size:.8125rem;font-weight:600}
 
+/* ---------- WEEKLY UPDATE ---------- */
+.wu{scroll-margin-top:84px}
+.wu-h{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;text-align:left}
+.wu-h b{font-size:.9375rem;margin-right:10px}
+.wu-h .caps{display:block}
+.wu-h i{font-style:normal;font-size:.75rem;color:var(--up)}
+.wu-nav{display:flex;align-items:center;gap:var(--s2);margin-top:8px}
+.wu-nav div{flex:1;text-align:center;font-size:.875rem;font-weight:700}
+.wu-nav .navb:disabled{opacity:.35}
+.wu-l{font-size:.75rem;color:var(--tx-2);margin:14px 0 6px}
+.wu-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wu-g.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wu-g label{font-size:.6875rem;color:var(--tx-2);white-space:nowrap}
+.wu-g input{display:block;width:100%;height:44px;margin-top:3px;padding:0 2px;text-align:center;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);font-family:var(--mono);font-size:16px;color:var(--tx-1)}
+.wu-g input[readonly]{background:var(--gold-wash);border-color:rgba(232,176,75,.35);color:var(--gold-bright);font-weight:700}
+.wu-g input.bad{border-color:var(--down);color:var(--down)}
+.wu textarea{display:block;width:100%;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;font-size:16px;font-family:var(--ui);color:var(--tx-1);resize:vertical}
+.wu-n{width:100%;margin-top:8px}
+.wu-p{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-2);border:1px solid var(--line-soft);border-radius:var(--r-md);padding:10px 12px;font-size:.8125rem;line-height:1.5;-webkit-user-select:text;user-select:text}
+.wu-m{min-height:1.5em;margin:8px 0;font-size:.75rem;color:var(--warn)}
+.wu-go{margin:0 0 12px}
+
 /* ---------- LOGO + MOTTO ---------- */
 .motto{display:flex;align-items:center;gap:var(--s4)}
 .motto img{width:56px;height:56px;border-radius:14px;flex:none;display:block}
@@ -560,6 +582,7 @@ const MOTIVATE=[
    "dates" moves a workout to another date, in one week only.
    "alts" = cards that can take the same place in a workout (another machine, or an easier option): one tap swaps them for one day.
    "swap" = old card : new card, for a day that was already started when the plan is installed.
+   "focus" = the cards that count for each priority in the weekly update.
    Order inside a day: the priority muscles (side delts, lats, upper chest) come first.
    Bump PLAN.id to re-install an edited plan; logged sets are never touched by an install. */
 const PLAN={
@@ -571,6 +594,7 @@ const PLAN={
   p_lega:[["p_standing_lateral","p_atlantis_lateral","p_lateral_machine"]],
   p_bcb:[["p_adv_incline","p_incline_db","p_low_high_fly"]]
  },
+ focus:[["upper chest",["p_mt_incline","p_adv_incline","p_incline_smith","p_incline_db","p_low_high_fly"]],["back width",["p_wide_pulldown","p_rev_pulldown","p_straight_arm"]],["side delts",["p_standing_lateral","p_atlantis_lateral","p_lateral_machine","p_cable_lateral"]]],
  swap:{p_incline_smith:"p_mt_incline",p_cable_row:"ex_c1792694982207",p_atlantis_lateral:"p_standing_lateral",p_incline_db:"p_adv_incline"},
  workouts:{
   p_cba:{en:"Chest + Back A",vi:"Ngực + Lưng A",min:65,muscles:["chest","back","triceps"],ex:["p_mt_incline","p_wide_pulldown","p_korean_press","ex_c1792694982207","p_straight_arm","p_pushdown"]},
@@ -1104,7 +1128,8 @@ function warnStorage(){
   ?"Trình duyệt đang CHẶN lưu trữ (thường do tab Ẩn danh/Riêng tư hoặc cài đặt “Block All Cookies”). App vẫn chạy trong phiên này nhưng sẽ KHÔNG tự lưu. Cách sửa: dùng tab thường (không ẩn danh), TẮT “Block All Cookies” trong Cài đặt Safari, hoặc Thêm vào Màn hình chính. Tạm thời: tab Sứ mệnh → Xuất sao lưu (JSON)."
   :"Your browser is BLOCKING storage (usually Private/Incognito mode or a “Block All Cookies” setting). The app still works this session but will NOT auto-save. Fix: use a normal (non-private) tab, turn OFF “Block All Cookies” in Safari settings, or Add to Home Screen. For now: Mission tab → Export backup (JSON).",true);
 }
-function save(){ if(saveTimer)clearTimeout(saveTimer); saveTimer=setTimeout(persist,150); }
+function save(){ if(saveTimer)clearTimeout(saveTimer); saveTimer=setTimeout(function(){saveTimer=null;persist();},150); }
+function flushSave(){ if(saveTimer){clearTimeout(saveTimer);saveTimer=null;persist(true);} } // only if a change is waiting, so an old second tab never writes over newer data
 function flashSave(){const d=$("#saveDot");if(!d)return;d.classList.add("flash");setTimeout(()=>d.classList.remove("flash"),400);}
 
 /* ---------- HELPERS ---------- */
@@ -1433,6 +1458,7 @@ function viewToday(){
  h+=dateNav();
  h+=workoutPicker(wk);
  h+=msMiniHTML();
+ h+=wuPromptHTML();
  if(wk==='rest')return h+restCard()+noteCard(ensureSession(S.selDate));
  const s=ensureSession(S.selDate);
  const ns=sessionSets(s),vol=sessionTonnage(s);
@@ -2448,7 +2474,7 @@ const MILESTONES={
  focus:{to:"2026-12-20",text:"Five sessions, Monday to Friday. Shoulders + Arms is on Wednesday this week, and Saturday is a rest day."},
  groups:[
   {k:"w4",t:"Week of Dec 14 – 20",items:[
-   {id:"w3-checkin",d:"2026-12-14",a:"Send last week's check-in",p:"Backup, scale export and food records sent. Weight average, waist and training energy sent to the coach",e:"Your message",m:"Send it Tuesday"},
+   {id:"w3-checkin",d:"2026-12-14",a:"Send last week's update to the coach",p:"Coach: Mission tab, Weekly update: fill the boxes, tap Copy, paste it in the coach's chat. Plan check (not for the coach): backup, scale export and food records sent",e:"Your message",m:"Send it Tuesday"},
    {id:"w3-book",d:"2026-12-14",a:"Book the health check",p:"Appointment made, to be seen by Fri Dec 18",e:"Appointment date",m:"Call again the next morning"},
    {id:"w3-fat",d:"2026-12-14",a:"Ask the coach when to raise fat",p:"Asked about 45 g, then 50, then 55",e:"The coach's reply",m:"Ask in the next update"},
    {id:"w4-arms",d:"2026-12-16",a:"Shoulders + Arms on Wednesday",p:"Every set logged. The app opens it on Wednesday by itself",e:"Workout log",m:"Add the 4 side-raise sets to Friday"},
@@ -2463,7 +2489,7 @@ const MILESTONES={
    {id:"wk-range",d:"Every lift",a:"One weight per lift, inside the rep range",p:"70% of sets or more",e:"Workout log",m:"One step lighter on any lift that fell under the range"},
    {id:"wk-posing",d:"Mon Tue Thu Fri",a:"Posing 10 min",p:"4 of 4",e:"P y in the day note",m:"Add Wednesday"},
    {id:"wk-log",d:"Every day",a:"Day line and food log",p:"6 of 7 days",e:"Day notes + food records",m:"Photo-log meals"},
-   {id:"wk-sunday",d:"Sunday",a:"20-min posing run-through, then the check-in",p:"Sent",e:"Your message",m:"Send it Monday"}
+   {id:"wk-sunday",d:"Sunday",a:"20-min posing run-through, then the weekly update",p:"Coach: weekly update sent (Mission tab). Plan check: backup sent",e:"Your message",m:"Send it Monday"}
   ]},
   {k:"d30",t:"30 days · Dec 21 (record by Dec 18)",items:[
    {id:"d30-health",d:"2026-12-18",a:"Health check",p:"The clinic visit is done",e:"Visit date",m:"Do it in the first week of January"},
@@ -2616,6 +2642,293 @@ function msRefresh(){
  const b=$("#msMini");if(b){const h=msMiniHTML();if(h)b.outerHTML=h;else b.remove();}
 }
 
+/* ---------- WEEKLY UPDATE (a short text for the coach) ----------
+   the log gives the training, and the waist, energy and pain typed in the day notes. the boxes give what the log does not know.
+   what is typed is kept in DB.weekly under the Monday of that week, so it is part of every backup. weights are kept in lb.
+   the app sends nothing: it copies the text, or opens the phone's own share menu. the text is always in English. */
+const WU_BOX=[["waist","Waist (in)","Vòng eo (in)",20,60,"in"],["en","Training energy","Sức tập",1,10,"1–10"],["food","Food plan days","Ăn đúng (ngày)",0,7,"0–7"],
+ ["sh","Shoulder pain","Đau vai",0,10,"0–10"],["kn","Knee pain","Đau gối",0,10,"0–10"],["sy","Other symptoms","Triệu chứng khác",0,10,"0–10"]];
+const WU_WAIST=[/(?:^|[^a-z])(?:waist|eo|w)\s*[:=]?\s*(\d{2}(?:[.,]\d+)?)(?![\d.,]*\d)\s*(?:inch(?:es)?|in\b|")?/i,/(?:^|[^\d.,])(\d{2}(?:[.,]\d+)?)\s*(?:inch(?:es)?|in|")?\s*waist\b/i];
+// the letters E and S are the ones the day-note box suggests
+const WU_SYMPT=/(?:^|[^A-Za-z])S\s*[:=]?\s*(\d{1,2})(?![\d.,]*\d)/;
+const WU_ENERGY=/(?:^|[^A-Za-z])(?:E|[Ee]nergy)\s*[:=]?\s*(\d{1,2}(?:[.,]\d)?)(?![\d.,]*\d)/;
+function isoPlus(iso,n){const d=parseLocal(iso);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+// the newest week that is over: on Sunday the week that ends today, on any other day last week.
+// appToday and not the clock: at midnight the week changes together with the page, not between two key presses
+function wuDefault(){const t=appToday,m=msWeekKey(t);return parseLocal(t).getDay()===0?m:isoPlus(m,-7);}
+function wuMon(){return S.wu||wuDefault();}
+function wuRec(mon,make){
+ const all=DB.weekly&&typeof DB.weekly==="object"&&!Array.isArray(DB.weekly)?DB.weekly:null,r=all&&all[mon];
+ if(r&&typeof r==="object"&&!Array.isArray(r))return r;
+ if(!make)return {};
+ if(!all)DB.weekly={};
+ return DB.weekly[mon]={};
+}
+function wuNum(v,lo,hi){const s=String(v==null?"":v).trim().replace(",",".");if(!/^\d+(\.\d*)?$/.test(s))return null;const x=parseFloat(s);return x>=lo&&x<=hi?x:null;}
+// the number in a box, in lb for a weight. null = empty or impossible
+function wuParse(k,v){
+ if(k==="avg"||k.indexOf("w:")===0){const x=wuNum(v,1,999);if(x==null)return null;const lb=DB.settings.units==="kg"?x*LBPERKG:x;return lb>=66&&lb<=440?lb:null;}
+ const b=WU_BOX.find(function(x){return x[0]===k;});return b?wuNum(v,b[3],b[4]):null;
+}
+function wuNoteWaist(note){for(const re of WU_WAIST){const m=String(note||"").match(re),v=m?wuNum(m[1],20,60):null;if(v!=null)return v;}return null;}
+function wuNoteEnergy(note){const m=String(note||"").match(WU_ENERGY);return m?wuNum(m[1],1,10):null;}
+function wuNoteSympt(note){const m=String(note||"").match(WU_SYMPT);return m?wuNum(m[1],0,10):null;}
+// pain in a day note: a score like 4/10 right behind the body part ("knee 2/10"), or with a pain word in between. "shoulder press 8/10" is not pain
+function wuNotePain(note,k){
+ const t=String(note||"");let worst=null;
+ for(const m of t.matchAll(/(\d{1,2})\s*\/\s*10(?!\d)/g)){
+  const b=t.slice(Math.max(0,m.index-80),m.index).replace(/^[^]*\d/,""),p=Array.from(b.matchAll(/\b(?:(shoulder|delt|vai\b)|knee|gối)/gi)).pop();
+  if(!p||(p[1]?"sh":"kn")!==k)continue;
+  const mid=b.slice(p.index+p[0].length),v=wuNum(m[1],0,10);
+  if(v!=null&&(/^s?[\s:=-]*(?:(?:left|right|trái|phải|now|today)[\s:=-]*)?$/i.test(mid)||/pain|hurt|sore|\bach|inflam|đau|viêm|nhức/i.test(mid))&&(worst==null||v>worst))worst=v;
+ }
+ return worst;
+}
+// what the day notes of a week say: one number per day that has one
+function wuNoted(mon,k){
+ const read={waist:wuNoteWaist,en:wuNoteEnergy,sy:wuNoteSympt}[k]||function(n){return wuNotePain(n,k);};
+ return PLAN_DAYS.map(function(dk,i){
+  const iso=isoPlus(mon,i),s=DB.sessions[iso],v=read(s?s.note:"");
+  if(v!=null||k!=="waist")return v;
+  const b=DB.bodyLog.find(function(x){return x&&x.date===iso&&x.waist>0;});return b?b.waist:null;
+ }).filter(function(v){return v!=null;});
+}
+// a box: what was typed, otherwise what the day notes say. null = neither
+function wuVal(mon,k){
+ const v=wuRec(mon)[k];if(typeof v==="number")return v;
+ const l=k==="food"?[]:wuNoted(mon,k);
+ return !l.length?null:(k==="waist"||k==="en"?wuMean(l):Math.max.apply(null,l)); // pain and symptoms: the worst day
+}
+// the seven mornings of a week: what was typed here, otherwise the bodyweight log of the Mission tab
+function wuDays(mon){
+ const w=wuRec(mon).w||{};
+ return PLAN_DAYS.map(function(dk,i){
+  const iso=isoPlus(mon,i),b=DB.bodyLog.find(function(x){return x&&x.date===iso&&x.weight>0;});
+  return {iso:iso,k:dk,v:typeof w[iso]==="number"?w[iso]:(b?(b.unit==="kg"?b.weight*LBPERKG:b.weight):null)};
+ });
+}
+function wuMean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+function wuAvg(mon){
+ const v=wuDays(mon).filter(function(d){return d.v!=null;}).map(function(d){return d.v;}),r=wuRec(mon);
+ return v.length?{v:wuMean(v),n:v.length}:(typeof r.avg==="number"?{v:r.avg,n:0}:null);
+}
+// a weight more than 6 lb away from most of the others (that week, and the average of the week before): most likely a typing error
+function wuOdd(mon){
+ const d=wuDays(mon).filter(function(x){return x.v!=null;}),p=wuAvg(isoPlus(mon,-7));
+ return d.filter(function(x){
+  const o=d.filter(function(y){return y!==x;}).map(function(y){return y.v;}).concat(p?[p.v]:[]);
+  return o.filter(function(v){return Math.abs(v-x.v)>6;}).length*2>o.length;
+ }).map(function(x){return x.iso;});
+}
+// the heaviest set of a day, in the unit on the screen: the weight and the best reps at that weight
+function wuTop(sets){
+ let t=null;
+ sets.forEach(function(x){const w=toDisp(x.weight,x.unit);if(x.reps>0&&(!t||w>t.w+0.01||(w>t.w-0.01&&x.reps>t.r)))t={w:w,r:x.reps};});
+ return t;
+}
+// a lift against its own last session before this week (5 weeks back, easy weeks left out), heaviest set against heaviest set.
+// less weight is never called up or down, it is its own group. more weight is up if the reps stay in the range, or if weight and reps together are worth more.
+function wuCompare(e,mon,past,lo){
+ const from=isoPlus(mon,-35),of=function(s){return s.entries.find(function(o){return o.exId===e.exId&&o.sets.length>0;});};
+ const s=past.find(function(x){return x.date<mon&&x.date>=from&&of(x);}),a=wuTop(e.sets),b=s?wuTop(of(s).sets):null;
+ if(!a||!b||(a.w>0)!==(b.w>0))return null;
+ const d=b.w>0?a.w/b.w-1:0,est=function(x){return x.w*(1+x.r/30);};
+ const k=d<-0.01?"light":(d>0.01?(a.r>=lo||est(a)>=est(b)?"up":"down"):(a.r>b.r?"up":(a.r<b.r?"down":"same")));
+ return {id:e.exId,name:e.name.en,k:k,a:a,b:b,q:b.w>0?est(a)/est(b):a.r/b.r};
+}
+// does a card count for a priority? the cards of a second gym hold the name of the plan card at the end
+function wuIsFocus(f,id){return f[1].indexOf(id.replace(/^ex_[a-z]+_(?=p_)/,""))>-1;}
+// what the log says about one week, Monday to Sunday
+function wuStats(mon){
+ const pl=DB.program.plan,lifts={},o={days:[],plan:0,sets:0,rng:0,inr:0,foc:PLAN.focus.map(function(f){return [f[0],0];}),lifts:[],over:[],easy:false};
+ const st0=planStage(mon);o.easy=!!(st0&&st0.deload);
+ const past=completedSessions().filter(function(s){const st=planStage(s.date);return !(st&&st.deload);}).reverse();
+ PLAN_DAYS.forEach(function(dk,i){
+  const iso=isoPlus(mon,i),s=DB.sessions[iso];
+  if(pl&&pl.week&&((pl.dates&&pl.dates[iso])||pl.week[dk]||"rest")!=="rest")o.plan++;
+  if(!s||!s.entries||!sessionSets(s))return;
+  o.days.push(PLAN_DAY_LBL.en[dk]);
+  s.entries.forEach(function(e){
+   const n=e.sets.length;if(!n)return;
+   o.sets+=n;
+   PLAN.focus.forEach(function(f,k){if(wuIsFocus(f,e.exId))o.foc[k][1]+=n;});
+   const p=(DB.program.exercises[e.exId]||{}).plan;
+   if(p){const now=planNow({plan:p},iso);o.rng+=n;o.inr+=e.sets.filter(function(x){return x.reps>=now.lo&&x.reps<=now.hi;}).length;}
+   if(p&&p.max!=null){
+    const t=e.sets.reduce(function(m,x){const a=toDisp(x.weight,x.unit),b=m?toDisp(m.weight,m.unit):0;return !m||a>b||(a===b&&x.reps>m.reps)?x:m;},null),lim=toDisp(p.max,"lb");
+    if(toDisp(t.weight,t.unit)>lim+0.01)o.over.push(e.name.en+" "+fmtN(toDisp(t.weight,t.unit))+" x "+t.reps+" (limit "+fmtN(lim)+" "+unitLbl()+")");
+    return; // a lift with a limit is never praised for going heavier
+   }
+   const c=o.easy?null:wuCompare(e,mon,past,p?planNow({plan:p},iso).lo:5);
+   if(c){c.day=PLAN_DAY_LBL.en[dk];lifts[e.exId]=c;} // a lift done twice in the week counts once: the last day
+  });
+ });
+ o.lifts=Object.keys(lifts).map(function(k){return lifts[k];});
+ return o;
+}
+function wuText(mon){
+ const r=wuRec(mon),s=wuStats(mon),b4=isoPlus(mon,-7),p=wuStats(b4),pr=wuRec(b4),L=[],u=unitLbl();
+ const md=function(iso){return parseLocal(iso).toLocaleDateString("en-US",{month:"short",day:"numeric"});};
+ const nd=function(n){return n?", "+n+(n===1?" day":" days"):"";},was=function(x){return x==null?"":" (week before "+x+")";};
+ const a=wuAvg(mon),a0=wuAvg(b4),lb=function(x){return fmtN(toDisp(x,"lb"));};
+ const wd=function(m,rec){const l=wuNoted(m,"waist");return typeof rec.waist==="number"?{v:rec.waist,n:0}:(l.length?{v:wuMean(l),n:l.length}:null);},waist=wd(mon,r),waist0=wd(b4,pr);
+ const en=wuVal(mon,"en"),en0=wuVal(b4,"en"),food=wuVal(mon,"food"),sy=wuVal(mon,"sy");
+ L.push("Weekly update, "+md(mon)+" to "+md(isoPlus(mon,6)),"");
+ L.push("Weight average: "+(a?lb(a.v)+" "+u+nd(a.n)+was(a0?lb(a0.v)+nd(a0.n):null):"___ "+u));
+ L.push("Waist average: "+(waist?fmtN(waist.v)+" in"+nd(waist.n)+was(waist0?fmtN(waist0.v)+nd(waist0.n):null):"___ in"));
+ L.push("Training energy: "+(en==null?"___":fmtN(en))+"/10"+(en==null||en0==null?"":was(fmtN(en0)+"/10")));
+ if(food!=null)L.push("Food on plan: "+fmtN(food)+" of 7 days");
+ const pain=[["shoulder","sh"],["knee","kn"]].map(function(x){const v=wuVal(mon,x[1]);return v==null?"":x[0]+" "+fmtN(v)+"/10";}).filter(Boolean);
+ if(pain.length)L.push("Worst pain this week: "+pain.join(", "));
+ if(sy!=null)L.push("Other symptoms, worst day: "+fmtN(sy)+"/10");
+ L.push("");
+ const pct=function(x){return Math.round(100*x.inr/x.rng)+"%";};
+ const twice=function(n){return s.lifts.filter(function(x){return x.name===n;}).length>1;},set=function(x){return fmtN(x.w)+" x "+x.r;};
+ const lift=function(c){return c.name+(twice(c.name)?" ("+c.day+")":"")+" "+set(c.a)+" (was "+set(c.b)+")";};
+ const isFoc=function(c){return PLAN.focus.some(function(f){return wuIsFocus(f,c.id);})?1:0;};
+ if(!s.days.length)L.push("Training: no session logged");
+ else{
+  L.push("Training: "+(s.plan?s.days.length+" of "+s.plan:s.days.length)+(!s.plan&&s.days.length===1?" session (":" sessions (")+s.days.join(", ")+"), "+s.sets+(s.sets===1?" set":" sets")+(s.easy?", easy week":""));
+  if(s.rng)L.push("Sets inside the rep range: "+pct(s)+was(p.rng&&!p.easy?pct(p):null));
+  if(s.foc.some(function(f){return f[1]>0;}))L.push("Priority sets: "+s.foc.map(function(f,k){const o=p.foc[k][1];return f[0]+" "+f[1]+(s.easy||p.easy||!p.days.length||o===f[1]?"":" (was "+o+")");}).join(", "));
+  if(s.lifts.length){
+   // the priority lifts first, then the biggest change
+   const G=[["up","up","Up",3],["same","same","",0],["down","down","Down",3],["light","lighter","Lighter",2]].map(function(g){
+    return {n:g[1],t:g[2],max:g[3],l:s.lifts.filter(function(c){return c.k===g[0];}).sort(function(x,y){return isFoc(y)-isFoc(x)||(g[0]==="up"?y.q-x.q:x.q-y.q);})};
+   }).filter(function(g){return g.l.length;});
+   L.push("Lifts compared with last time: "+G.map(function(g){return g.l.length+" "+g.n;}).join(", "));
+   G.forEach(function(g){if(g.max)L.push(g.t+": "+g.l.slice(0,g.max).map(lift).join(", "));});
+  }
+  if(s.over.length)L.push("Over my safety limit: "+s.over.join(", "));
+ }
+ if(wuTxt(r).trim())L.push("",wuTxt(r).trim());
+ return L.join("\n");
+}
+// the line above the buttons: a number that looks wrong comes first, then what the coach asked for and is still empty
+function wuHint(mon){
+ const vi=DB.settings.lang==="vi",miss=[];
+ if($$("#wuCard input.bad").length||wuOdd(mon).length)return vi?"Kiểm tra lại ô màu đỏ.":"Check the red box.";
+ if(!wuAvg(mon))miss.push(vi?"cân nặng":"weight");
+ if(wuVal(mon,"waist")==null)miss.push(vi?"vòng eo":"waist");
+ if(wuVal(mon,"en")==null)miss.push(vi?"sức tập":"energy");
+ if(wuVal(mon,"sh")==null||wuVal(mon,"kn")==null)miss.push(vi?"mức đau":"pain");
+ return miss.length?(vi?"Còn trống: ":"Still empty: ")+miss.join(", ")+".":"";
+}
+function wuTxt(r){return typeof r.txt==="string"?r.txt:"";}
+function wuSentText(r){return typeof r.sent==="string"&&msIsDate(r.sent)?(DB.settings.lang==="vi"?"Đã chép ":"Copied ")+fmtDate(r.sent):"";}
+function wuCardHTML(){
+ if(!completedSessions().length)return "";
+ const vi=DB.settings.lang==="vi",mon=wuMon(),r=wuRec(mon),open=S.wuOpen==null?wuDue():S.wuOpen,L=PLAN_DAY_LBL[vi?"vi":"en"];
+ const md=function(iso){return parseLocal(iso).toLocaleDateString(vi?"vi-VN":"en-US",{month:"short",day:"numeric"});},range=md(mon)+" – "+md(isoPlus(mon,6));
+ let h=`<div class="card card-pad wu" id="wuCard"><button class="wu-h" data-act="wuOpen" aria-expanded="${open}"><span><span class="caps">${esc(vi?"Báo cáo tuần cho HLV":"Weekly update for your coach")}</span>${open?"":`<b>${esc(range)}</b>`}<i id="wuSent">${esc(wuSentText(r))}</i></span><span class="ms-chev">${open?"▾":"▸"}</span></button>`;
+ if(!open)return h+`</div>`;
+ const days=wuDays(mon),has=days.some(function(d){return d.v!=null;}),a=wuAvg(mon),lb=function(x){return fmtN(toDisp(x,"lb"));};
+ const last=mon>=msWeekKey(appToday);
+ h+=`<div class="wu-nav"><button class="navb" data-act="wuShift" data-d="-1" aria-label="${esc(vi?"tuần trước":"week before")}">‹</button><div>${esc(range)}</div><button class="navb" data-act="wuShift" data-d="1"${last?" disabled":""} aria-label="${esc(vi?"tuần sau":"next week")}">›</button></div>`;
+ h+=`<div class="wu-l">${esc(vi?"Cân nặng buổi sáng":"Morning weight")} (${esc(unitLbl())})</div><div class="wu-g">`;
+ days.forEach(function(d){h+=`<label>${esc(L[d.k])}<input inputmode="decimal" autocomplete="off" data-wu="w:${d.iso}" value="${d.v==null?"":lb(d.v)}"></label>`;});
+ h+=`<label>${esc(vi?"Trung bình":"Average")}<input inputmode="decimal" autocomplete="off" id="wuAvg" data-wu="avg"${has?" readonly":""} value="${a?lb(a.v):""}"></label></div>`;
+ h+=`<div class="wu-l">${esc(vi?"Vòng eo, sức tập và mức đau (4/10) lấy từ ghi chú ngày. Đau và triệu chứng: ghi ngày nặng nhất trong tuần. Không có số thì để trống.":"Waist, energy and pain (4/10) come from your day notes. Pain and symptoms: type the worst day of the week. No number? Leave it empty.")}</div><div class="wu-g g3">`;
+ WU_BOX.forEach(function(b){
+  const k=b[0],v=wuVal(mon,k);
+  h+=`<label>${esc(vi?b[2]:b[1])}<input inputmode="decimal" autocomplete="off" data-wu="${k}" placeholder="${esc(b[5])}" value="${v==null?"":fmtN(v)}"></label>`;
+ });
+ const txt=wuTxt(r);
+ h+=`</div><div class="wu-l">${esc(vi?"Nói hoặc hỏi HLV (không bắt buộc, viết tiếng Anh)":"Tell or ask your coach (optional)")}</div><textarea data-wu="txt" rows="${wuRows(txt)}">${esc(txt)}</textarea>`;
+ if(wuNotes(mon))h+=`<button class="minib wu-n" data-act="wuNotes">+ ${esc(vi?"Thêm ghi chú ngày của tuần này":"Add my day notes from this week")}</button>`;
+ h+=`<div class="wu-l">${esc(vi?"Tin nhắn":"The message")}</div><div class="wu-p" id="wuText">${esc(wuText(mon))}</div><div class="wu-m" id="wuHint">${esc(wuHint(mon))}</div>`;
+ h+=`<div class="row2"><button class="btn gold" data-act="wuCopy">${esc(vi?"Chép":"Copy")}</button>${navigator.share?`<button class="btn ghost" data-act="wuShare">${esc(vi?"Chia sẻ":"Share")}</button>`:""}</div>`;
+ return h+`</div>`;
+}
+function wuRows(x){return Math.min(10,Math.max(3,x.split("\n").reduce(function(n,l){return n+1+Math.floor(l.length/38);},0)));}
+// redraw only this card, so the page does not jump to the top
+function wuRefresh(){const c=$("#wuCard");if(c)c.outerHTML=wuCardHTML();wuPaint();}
+// while typing: only the message, the average and the marks change, so the keyboard stays open
+function wuPaint(){
+ const mon=wuMon(),p=$("#wuText"),a=$("#wuAvg"),m=$("#wuHint");if(!p)return;
+ const av=wuAvg(mon),days=wuDays(mon),has=days.some(function(d){return d.v!=null;}),odd=wuOdd(mon),act=document.activeElement;
+ p.textContent=wuText(mon);
+ if(a){a.readOnly=has;if(has||(act!==a&&(!a.value.trim()||wuParse("avg",a.value)!=null)))a.value=av?fmtN(toDisp(av.v,"lb")):"";}
+ $$("#wuCard input[data-wu]").forEach(function(el){
+  const k=el.dataset.wu,day=k.indexOf("w:")===0;
+  if(el!==act&&el.value.trim()===""&&(day||WU_BOX.some(function(x){return x[0]===k;}))){ // an emptied box goes back to the number of the log, because that is what the message says
+   const v=day?days.find(function(x){return x.iso===k.slice(2);}).v:wuVal(mon,k);
+   if(v!=null)el.value=fmtN(day?toDisp(v,"lb"):v);
+  }
+  const t=el.value.trim();
+  el.classList.toggle("bad",(el!==act&&t!==""&&wuParse(k,t)==null)||(day&&odd.indexOf(k.slice(2))>-1));
+ });
+ if(m)m.textContent=wuHint(mon);
+ const c=$("#wuSent");if(c)c.textContent=wuSentText(wuRec(mon));
+}
+function wuInput(el){
+ const r=wuRec(wuMon(),true),k=el.dataset.wu;
+ delete r.sent;S.wuAsk=false; // another message than the one that was copied
+ if(k==="txt"){if(el.value.trim())r.txt=el.value;else delete r.txt;}
+ else{
+  const v=wuParse(k,el.value);
+  if(k.indexOf("w:")===0){if(!r.w||typeof r.w!=="object")r.w={};if(v==null)delete r.w[k.slice(2)];else r.w[k.slice(2)]=v;delete r.avg;}
+  else if(v==null)delete r[k];else r[k]=v;
+ }
+ save();wuPaint();
+}
+// the day notes of the week, one line per day, without the numbers that are already in the boxes (waist, E 7, S 0)
+function wuNotes(mon){
+ return PLAN_DAYS.map(function(dk,i){
+  const s=DB.sessions[isoPlus(mon,i)];let n=String((s&&s.note)||"");
+  WU_WAIST.forEach(function(re){n=n.replace(re," ");});
+  n=n.replace(/(^|[^A-Za-z])[ES]\s*[:=]?\s*\d{1,2}(?:[.,]\d)?(?![\d.,]*\d)/g,"$1").replace(/(^|[^A-Za-z])P\s*[:=]?\s*(y|n)(?:es|o)?(?![A-Za-z])/g,function(m,a,b){return a+(b==="y"?"posed":"");});
+  n=n.split(/[\n\r]+/).map(function(x){return x.replace(/\s+/g," ").replace(/(?:\s*[\/·|]\s*){2,}/g," / ").replace(/^[\s.,;:\/·|-]+|[\s,;:\/·|-]+$/g,"");}).filter(Boolean).map(function(x){return /[.!?]$/.test(x)?x:x+".";}).join(" ");
+  return n?PLAN_DAY_LBL.en[dk]+": "+n:"";
+ }).filter(Boolean).join("\n");
+}
+function wuAddNotes(){
+ const mon=wuMon(),r=wuRec(mon,true),e=$("#wuCard textarea"),add=[];
+ let t=wuTxt(r).trim();
+ wuNotes(mon).split("\n").filter(Boolean).forEach(function(n){
+  const l=t.split("\n"),i=l.findIndex(function(x){return x.length>5&&n.indexOf(x.replace(/\.$/,""))===0;});
+  if(i<0)add.push(n);else if(l[i]!==n){l[i]=n;t=l.join("\n");} // the note has grown since the last tap: the new one takes its place
+ });
+ if(add.length)t=(t?t+(/^[A-Z][a-z]{2}: .*$/.test(t.split("\n").pop())?"\n":"\n\n"):"")+add.join("\n");
+ if(t!==wuTxt(r).trim()){r.txt=t;delete r.sent;}
+ if(e){e.value=wuTxt(r);e.rows=wuRows(e.value);} // not a new card: a wrong number in a box stays visible
+ save();wuPaint();
+}
+function wuShift(d){
+ const to=isoPlus(wuMon(),7*d);if(to>msWeekKey(appToday))return;
+ S.wu=to===wuDefault()?null:to;S.wuOpen=true;wuRefresh();
+}
+function wuSent(){const r=wuRec(wuMon(),true),e=$("#wuSent");r.sent=todayISO();S.wuOpen=!!$("#wuText");save();if(e)e.textContent=wuSentText(r);} // the card stays as it is on the screen
+// before the text leaves the app: a red box is asked about once, the second tap goes on
+function wuReady(){
+ const f=document.activeElement;if(f&&f.dataset&&f.dataset.wu)f.blur(); // on a phone the cursor can still be in the box
+ wuPaint();
+ if(S.wuAsk||!$$("#wuCard input.bad").length)return true;
+ S.wuAsk=true;toast(DB.settings.lang==="vi"?"Kiểm tra ô màu đỏ trước. Vẫn muốn gửi thì nhấn lần nữa.":"Check the red box first. To go on anyway, tap again.");
+ return false;
+}
+function wuCopy(){
+ const vi=DB.settings.lang==="vi";
+ const ok=function(){wuSent();toast(vi?"Đã chép. Mở khung chat với HLV rồi dán.":"Copied. Open the chat with your coach and paste it.");};
+ const old=function(){ // no clipboard access: select the message on the page and copy that
+  let done=false;
+  try{const x=document.createRange();x.selectNodeContents($("#wuText"));const q=window.getSelection();q.removeAllRanges();q.addRange(x);done=document.execCommand("copy");if(done)q.removeAllRanges();}catch(_){}
+  if(done)ok();else toast(vi?"Chưa chép được. Nhấn giữ đoạn tin nhắn để chép.":"Could not copy. Press and hold the message to copy it.");
+ };
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(wuText(wuMon())).then(ok,old);return;}}catch(_){}
+ old();
+}
+function wuShare(){
+ // closing the share menu is not an error. anything else: copy the text instead
+ try{navigator.share({text:wuText(wuMon())}).then(wuSent,function(e){if(!e||e.name!=="AbortError")wuCopy();});}catch(_){wuCopy();}
+}
+// Sunday and Monday, until the text of that week has been copied or shared
+function wuDue(){const g=parseLocal(appToday).getDay();return (g===0||g===1)&&completedSessions().length>0&&!wuRec(wuDefault()).sent;}
+function wuPromptHTML(){
+ if(S.selDate!==todayISO()||!wuDue())return "";
+ return `<button class="btn ghost wu-go" data-act="wuGo">${esc(DB.settings.lang==="vi"?"Báo cáo tuần cho HLV ›":"Weekly update for your coach ›")}</button>`;
+}
+
 /* ---------- MISSION ---------- */
 function viewMission(){
  const a=DB.athlete;const show=parseLocal(a.goal.showDate).getTime();const days=Math.max(0,Math.ceil((show-Date.now())/864e5));
@@ -2628,6 +2941,7 @@ function viewMission(){
    <div class="ring-info"><div class="big num">${fmtInt(days)}</div><div class="lbl">${esc(t("stage_in"))} · ${esc(a.goal.showDate)}</div>
      <div class="phasepill" style="margin:10px 0 0">P${a.phase.index} · ${esc(tn(a.phase.name).toUpperCase())}</div></div></div></div>`;
 h+=`<div class="card card-pad motto"><img src="./icons/ox-192.png" alt="" width="56" height="56"><div><div class="mt">MTXE</div><div class="ms">Mental Toughness · Extra Effort</div></div></div>`;
+ h+=wuCardHTML();
  h+=msFullHTML();
  h+=`<div class="card card-pad"><div class="motivate" style="padding:0">“${esc(tn(motiv))}”</div></div>`;
  // recomp stats
@@ -2677,6 +2991,7 @@ function prWallHTML(){
  return items.map(x=>`<div class="pr-item"><div class="nm">${esc(tn(x.name))}<div class="sub">${esc(DB.settings.lang==="vi"?"max":"max")} ${fmtN(x.pr.maxWeight.v)}${esc(unitLbl())}×${x.pr.maxWeight.reps} · ${esc(x.pr.bestE1rm.date||"")}</div></div><div class="v">${fmtN(x.pr.bestE1rm.v)} <span style="font-size:.65rem;color:var(--tx-3)">e1RM</span></div></div>`).join("");
 }
 function drawMission(){
+ wuPaint();
  const ring=$("#stageRing");if(!ring)return;
  const a=DB.athlete;const start=parseLocal(a.phase.start||"2026-04-01").getTime();const show=parseLocal(a.goal.showDate).getTime();const now=Date.now();
  const frac=Math.max(0,Math.min(1,(now-start)/(show-start)));
@@ -2846,6 +3161,12 @@ document.addEventListener("click",e=>{
   case"msGroup":S.msOpen=S.msOpen||{};S.msOpen[a.dataset.k]=!S.msOpen[a.dataset.k];msRefresh();break;
   case"msMin":DB.settings.msMin=!DB.settings.msMin;save();msRefresh();break;
   case"msGo":{S.tab="mission";S.histQ="";DB.meta.lastTab=S.tab;save();render();const el=$("#msFull");if(el)el.scrollIntoView();}break;
+  case"wuOpen":S.wuOpen=!$("#wuText");wuRefresh();break;
+  case"wuShift":wuShift(+a.dataset.d);break;
+  case"wuNotes":wuAddNotes();break;
+  case"wuCopy":if(wuReady())wuCopy();break;
+  case"wuShare":if(wuReady())wuShare();break;
+  case"wuGo":{S.tab="mission";S.histQ="";S.wu=null;S.wuOpen=true;DB.meta.lastTab=S.tab;save();render();const el=$("#wuCard");if(el)el.scrollIntoView();}break;
   case"openRecover":openRecoverSheet();break;
   case"restoreSnap":restoreSnapshot(a.dataset.k);break;
  }
@@ -2853,7 +3174,8 @@ document.addEventListener("click",e=>{
 $$("#tabbar button").forEach(b=>b.addEventListener("click",()=>{S.tab=b.dataset.tab;S.histQ="";DB.meta.lastTab=S.tab;save();render();}));
 
 // History search: refresh only the results, so the keyboard stays open while typing
-document.addEventListener("input",e=>{if(e.target&&e.target.id==="histQ"){S.histQ=e.target.value;histRefresh();}if(e.target&&e.target.id==="sessNote"){const s=ensureSession(S.selDate);s.note=e.target.value;save();}});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="histQ"){S.histQ=e.target.value;histRefresh();}if(e.target&&e.target.id==="sessNote"){const s=ensureSession(S.selDate);s.note=e.target.value;save();}if(e.target&&e.target.dataset&&e.target.dataset.wu)wuInput(e.target);});
+document.addEventListener("focusout",e=>{if(e.target&&e.target.dataset&&e.target.dataset.wu)setTimeout(wuPaint,0);}); // a wrong number turns red when its box is left
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="histQ")e.target.blur();});
 // input handlers (delegated) for settings & numeric live-edit
 document.addEventListener("change",e=>{
@@ -3125,7 +3447,7 @@ function syncToday(){
   const real=todayISO();
   if(real!==appToday){
    const wasOnToday=(S.selDate===appToday);
-   appToday=real;
+   appToday=real;S.wu=null;S.wuOpen=null;S.wuAsk=false;
    if(wasOnToday)S.selDate=real;
    render();
   }else if(S.tab==="today"){renderHeader();}
@@ -3142,7 +3464,8 @@ function boot(){
   platformNotices();
   setInterval(renderSinceLast,1000); // live "time since last set" = real rest period
   setInterval(syncToday,30000); // real-time date: refresh road rail + roll over at midnight
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)syncToday();});
+  document.addEventListener("visibilitychange",function(){if(document.hidden)flushSave();else syncToday();});
+  window.addEventListener("pagehide",flushSave);
   window.addEventListener("focus",syncToday);
   window.addEventListener("pageshow",syncToday);
  }catch(err){
