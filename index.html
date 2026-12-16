@@ -594,7 +594,7 @@ const PLAN={
   p_lega:[["p_standing_lateral","p_atlantis_lateral","p_lateral_machine"]],
   p_bcb:[["p_adv_incline","p_incline_db","p_low_high_fly"]]
  },
- focus:[["upper chest",["p_mt_incline","p_adv_incline","p_incline_smith","p_incline_db","p_low_high_fly"]],["back width",["p_wide_pulldown","p_rev_pulldown","p_straight_arm"]],["side delts",["p_standing_lateral","p_atlantis_lateral","p_lateral_machine","p_cable_lateral"]]],
+ focus:[["upper chest",["p_mt_incline","p_adv_incline","p_incline_smith","p_incline_db","p_low_high_fly"]],["back width",["p_wide_pulldown","p_rev_pulldown","p_straight_arm","ex_weighted_pullup"]],["side delts",["p_standing_lateral","p_atlantis_lateral","p_lateral_machine","p_cable_lateral"]]],
  swap:{p_incline_smith:"p_mt_incline",p_cable_row:"ex_c1792694982207",p_atlantis_lateral:"p_standing_lateral",p_incline_db:"p_adv_incline"},
  workouts:{
   p_cba:{en:"Chest + Back A",vi:"Ngực + Lưng A",min:65,muscles:["chest","back","triceps"],ex:["p_mt_incline","p_wide_pulldown","p_korean_press","ex_c1792694982207","p_straight_arm","p_pushdown"]},
@@ -819,6 +819,50 @@ function fixupData(d){
    recard(e,f[2]);
    e.sets=want.map(function(x,k){return {i:k+1,weight:x[0],unit:"lb",reps:x[1],rpe:null,done:true,isPR:false,e1rm:e1rm(x[0],x[1])};});
   });
+ }catch(_){}
+ // Dec 14-15 (correction of 2026-12-15): a day left under the workout it was switched to after its lifts were logged,
+ // and lifts typed only in the day note. Same rules as above: once per log (mark dec15), only while the exact old data is there.
+ const once=!marks.dec15;marks.dec15=1;
+ const logged=function(e){return !!e&&Array.isArray(e.sets)&&e.sets.length>0;};
+ const said=function(day){const s=days[day];return s?" "+String(s.note||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ":"";};
+ const mk=function(w){return w.map(function(x,k){return {i:k+1,weight:x[0],unit:"lb",reps:x[1],rpe:null,done:true,isPR:false,e1rm:e1rm(x[0],x[1])};});};
+ if(once)try{
+  // back to the plan workout of that day; the empty cards of the other workout leave it
+  const s=days["2026-12-14"],w=(d.program&&d.program.workouts)||{},other=w.p_lega&&w.p_lega.exerciseIds;
+  if(s&&Array.isArray(s.entries)&&s.workoutKey==="p_lega"&&w.p_cba&&Array.isArray(other)){
+   const legs=other.concat(["p_atlantis_lateral","p_lateral_machine"]);
+   if(["p_mt_incline","p_wide_pulldown","p_korean_press"].every(function(id){return logged(at("2026-12-14",id));})&&!s.entries.some(function(e){return logged(e)&&legs.indexOf(e.exId)>-1;})){
+    s.workoutKey="p_cba";s.type="lift";
+    s.entries=s.entries.filter(function(e){return !e||logged(e)||legs.indexOf(e.exId)<0||!!e.note;});
+    FIXED++;
+   }
+  }
+ }catch(_){}
+ if(once)try{
+  // done in place of a plan lift, typed only in the day note: saved on a card of its own, with the weight as typed (the time of each set is not known).
+  // only while the note lists exactly these sets and no others
+  const had=["p_mt_incline","p_wide_pulldown","p_korean_press","ex_c1792694982207"];
+  [["2026-12-14","ex_weighted_pullup","Weighted Pull-up (added load)","back",3,[[20,7],[20,10],[20,5]],/ pull ups with weight .* 7 reps with 20lbs .* 10 reps with 20lbs .* 5 reps with 20lbs /,/pull.?up|chin/i,[[/\b\d+ reps with \d+ ?lbs?\b/g,3],[/\b\d+ ?x ?\d+\b/g,0]]],
+   ["2026-12-14","ex_oh_skull_crusher","Overhead Dumbbell Skull Crusher","triceps",2,[[36,8]],/ overhead dumbbell skull crusher 36lbsx8 /,/skull|overhead/i,[[/\b\d+ ?lbs ?x ?\d+\b/g,1],[/\b\d+ ?x ?\d+\b/g,0]]]].forEach(function(f){
+   const s=days[f[0]],want=f[5],note=said(f[0]);if(!s||!Array.isArray(s.entries)||!f[6].test(note))return;
+   if(!f[8].every(function(c){return (note.match(c[0])||[]).length===c[1];}))return;
+   // already added by hand on that day (these sets, that name, or sets on any other card of the same muscle): nothing to do
+   if(s.entries.some(function(x){return logged(x)&&(holds(x,want)||f[7].test((x.name&&x.name.en)||"")||(x.muscle===f[3]&&had.indexOf(x.exId)<0));}))return;
+   if(ex[f[1]]&&!(ex[f[1]].name&&ex[f[1]].name.en===f[2]))return;
+   if(!ex[f[1]])ex[f[1]]={name:{en:f[2],vi:f[2]},muscle:f[3],defaultSets:f[4],isFst7:false,restSec:90,fst7:null,notes:""};
+   const x=ex[f[1]];
+   s.entries.push({exId:f[1],name:{en:x.name.en,vi:x.name.vi},muscle:x.muscle,isFst7:false,defaultSets:x.defaultSets,restSec:x.restSec,fst7:null,fstWeight:null,fstUnlocked:false,note:"",sets:mk(want)});
+   FIXED++;
+  });
+ }catch(_){}
+ if(once)try{
+  // the seated machine instead of the standing one, typed only in the day note: the sets go on that day's empty card
+  const f=["2026-12-15","p_standing_lateral","p_lateral_machine",[[86,10],[86,14],[86,9],[86,9]],/seated/i,"shoulders"];
+  const e=at(f[0],f[1]),want=f[3],note=said(f[0]);
+  if(e&&!e.sets.length&&ex[f[2]]&&!at(f[0],f[2])&&f[4].test(note)&&note.indexOf(" "+want.map(function(x){return x[0]+"x"+x[1];}).join(" ")+" ")>-1&&(note.match(/\b\d+ ?x ?\d+\b/g)||[]).length===want.length
+   &&!days[f[0]].entries.some(function(x){return logged(x)&&(holds(x,want)||f[4].test((x.name&&x.name.en)||"")||x.muscle===f[5]);})){
+   recard(e,f[2]);e.sets=mk(want);
+  }
  }catch(_){}
  return d;
 }
@@ -2493,7 +2537,7 @@ const MILESTONES={
   ]},
   {k:"d30",t:"30 days · Dec 21 (record by Dec 18)",items:[
    {id:"d30-health",d:"2026-12-18",a:"Health check",p:"The clinic visit is done",e:"Visit date",m:"Do it in the first week of January"},
-   {id:"d30-weight",d:"2026-12-18",a:"Body weight and waist",p:"7-day average Dec 12–18 between 159.0 and 161.0 lb. Waist 31.25 in or less.",e:"Scale export + day notes",m:"Under 159.0: ask the coach for +30 g carbs. Over 161.0 for 2 weeks in a row: ask for −20 g."},
+   {id:"d30-weight",d:"2026-12-18",a:"Body weight and waist",p:"7-day average Dec 12–18 between 159.0 and 161.0 lb. Waist 31.25 in or less.",e:"Scale export + day notes",m:"Under 159.0: send the coach the number only (no request for more carbs before Dec 27). Over 161.0 for 2 weeks in a row: ask for −20 g."},
    {id:"d30-sessions",d:"2026-12-18",a:"Train the plan",p:"18 or more of 20 sessions from Nov 23 to Dec 18. Do Shoulders + Arms on Wed Dec 16.",e:"Backup",m:"Move a missed day to Wednesday or Sunday"},
    {id:"d30-range",d:"2026-12-18",a:"Sets inside the rep range",p:"70% or more in the weeks of Dec 7 and Dec 14 (baseline 41%)",e:"Backup",m:"Start weights go down"},
    {id:"d30-first",d:"2026-12-18",a:"Control the first set",p:"Set 2 within 2 reps of set 1 on 80% of lifts",e:"Backup",m:"Stop set 1 one rep earlier"},
